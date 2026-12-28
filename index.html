@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KnowOps Wiki</title>
+
+  <!-- Favicon Icon -->
+  <link rel="icon" type="image/svg+xml" href="/public/favicon.svg?v=1.0">
+  <link rel="alternate icon" type="image/x-icon" href="/public/favicon.svg?v=1.0">
+
+  <!-- Mermaid.js for Diagram Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <!-- Highlight.js: Syntax Highlighting dla blokow kodu [dodane: punkt 8] -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/styles/github-dark.min.css">
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
+
+  <!-- Główny arkusz stylów aplikacji -->
+  <link rel="stylesheet" href="/public/style.css?v=0.46">
+</head>
+<body>
+
+  <div class="app-shell" id="appShell">
+    <!-- Left Sidebar Topics Box -->
+    <aside class="left-topics-box" id="leftSidebarContainer">
+      <div class="sidebar-dept-header-box">
+        <div class="left-topics-header" id="sidebarTitle">NAWIGACJA</div>
+        <div id="currentDeptToolbar" class="dept-actions-toolbar" style="display: none;">
+          <button id="btnDownloadCurrentDeptZip" type="button" class="btn-dept-action btn-dept-zip" title="Pobierz cały ten dział jako archiwum ZIP (wszystkie podfoldery i pliki .md)">ZIP</button>
+          <button id="btnDownloadCurrentDeptMd" type="button" class="btn-dept-action btn-dept-md" title="Pobierz cały ten dział scalony w jeden plik Markdown (.md)">MD</button>
+          <button id="btnRenameCurrentDept" class="btn-dept-action btn-dept-rename btn-rename-current-dept" title="Zmień nazwę tego działu">Zmień nazwę</button>
+          <button id="btnMoveCurrentDept" class="btn-dept-action btn-dept-move btn-move-current-dept" title="Przenieś ten dział do innej kategorii">Przenieś</button>
+          <button id="btnDeleteCurrentDept" class="btn-dept-action btn-dept-delete btn-delete-current-dept" title="Usuń ten dział i jego zawartość">Usuń</button>
+        </div>
+        <div id="sidebarTreeFilterBox" class="sidebar-tree-filter-box" style="display: none;">
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="text" id="sidebarTreeFilterInput" placeholder="Filtruj tematy w tym dziale..." class="sidebar-tree-filter-input" oninput="window.filterSidebarTree(this.value)">
+            <button type="button" id="sidebarTreeFilterClear" class="sidebar-tree-filter-clear" style="display:none;" onclick="window.clearSidebarTreeFilter()" title="Wyczyść filtr">X</button>
+          </div>
+        </div>
+      </div>
+      <ul class="left-topics-list" id="sidebarNav">
+        <!-- Dynamically rendered via app.js -->
+      </ul>
+      <div id="sidebarActiveDockContainer" class="sidebar-active-dock-container" style="display:none;"></div>
+    </aside>
+
+    <!-- Main View Column -->
+    <div class="app-main-column" id="appMainColumn">
+      <!-- Top Header Navigation -->
+      <header class="header">
+        <div class="header-left-controls">
+          <a href="#/kanban" id="btnHeaderPulpit" class="btn-header-pulpit active" onclick="selectCategory('kanban_board', '')" title="Przejdź do Pulpitu / Tablicy Kanban">Pulpit</a>
+          <button type="button" id="btnToggleSidebar" class="btn-toggle-sidebar" onclick="window.toggleLeftSidebar()" title="Zwiń / rozwiń lewy panel boczny (Alt+B)">Panel</button>
+        </div>
+        <div class="header-brand">
+          <a href="#/kanban" class="logo"><span>KnowOps</span> <span style="color:#ffffff; font-size:0.75rem;">Wiki</span></a><span id="appVersionBadge" style="font-size:0.65rem; font-family:monospace; color:#facc15; background:#262419; border:1px solid rgba(250,204,21,0.35); padding:1px 6px; border-radius:4px;" title="Aktualna wersja interfejsu KnowOps Wiki">v0.46</span>
+          <button type="button" id="btnHeaderRescan" class="btn-action btn-header-rescan" onclick="triggerRescan()" title="Przeskanuj całą strukturę plików bazy wiedzy">Przeskanuj</button>
+        </div>
+
+        <div class="cat-nav-bar">
+          <ul class="top-cat-nav" id="topCatNav">
+            <!-- Dynamically rendered via app.js -->
+          </ul>
+        </div>
+
+        <div class="header-actions" id="headerActions" style="display:flex; align-items:center; gap:8px;">
+          <div class="header-search-box">
+            <input type="text" id="globalSearchInput" placeholder="Szukaj w wiki (lub #tag)..." class="header-search-input" title="Szukaj w bazie wiedzy (Ctrl+K)">
+          </div>
+          <button type="button" id="btnToggleRightSidebar" class="btn-toggle-right-sidebar" onclick="window.toggleRightSidebar()" title="Zwiń / rozwiń prawy panel zadań Kanban (Alt+K)">Zadania</button>
+          <button id="btnHeaderLock" class="btn-header-lock" style="display:none;" onclick="manualLockSession()" title="Zablokuj panel bazy wiedzy (Ctrl+L)">Zablokuj</button>
+        </div>
+      </header>
+
+      <!-- Center Article Area & Right Sidebar -->
+      <div class="layout-container">
+        <!-- Center Article Area (Centered Content) -->
+        <main class="main-content">
+          <div class="content-inner-container" id="contentInnerContainer">
+            <div class="pinned-apps-bar" id="pinnedAppsBar" style="display:none;" ondragover="window.handlePinnedAppsBarDragOver(event)" ondrop="window.handlePinnedAppsBarDrop(event)"></div>
+            <div class="unified-doc-header" id="unifiedDocHeader" style="position:sticky; top:0; z-index:150;" ondragover="window.handleDocTabsPinnedRowDragOver(event)" ondrop="window.handleDocTabsPinnedRowDrop(event)">
+              <div class="doc-tabs-bar" id="docTabsBar"></div>
+              <div class="article-action-header" id="articleActionBar" style="display:none;"></div>
+            </div>
+            <div class="split-view-container" id="splitViewContainer">
+              <div class="split-pane split-pane-left" id="splitPaneLeft">
+                <div class="breadcrumb-nav" id="breadcrumbArea">Ładowanie aplikacji...</div>
+                <div class="markdown-body" id="articleContentArea">
+                  <p style="padding:20px; color:#888;">Ładowanie zasobów...</p>
+                </div>
+              </div>
+              <div class="split-pane split-pane-right" id="splitPaneRight" style="display:none;">
+                <div class="split-pane-header">
+                  <div class="breadcrumb-nav" id="secondaryBreadcrumbArea" style="margin:0; border:none; padding:0;">Dokument pomocniczy</div>
+                  <button type="button" class="btn-close-split" onclick="window.closeSplitView()" title="Zamknij widok dzielony">X</button>
+                </div>
+                <div class="markdown-body" id="secondaryArticleContentArea">
+                  <p style="padding:20px; color:#888;">Wybierz dokument do otwarcia obok.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Sidebar for Active Kanban Tasks / Active Playbook -->
+        <aside class="right-kanban-sidebar" id="rightKanbanSidebar">
+          <div class="right-sidebar-mode-tabs">
+            <button type="button" id="btnRightTabKanban" class="right-sidebar-mode-tab active" onclick="window.switchRightSidebarTab('kanban')">Kanban</button>
+            <button type="button" id="btnRightTabPlaybook" class="right-sidebar-mode-tab" onclick="window.switchRightSidebarTab('playbook')">Playbook</button>
+            <button type="button" id="btnCloseRightSidebar" class="btn-sidebar-toggle-completed" onclick="window.toggleRightSidebar()" title="Zwiń prawy panel (Alt+K)" style="margin-left:auto;">Zwiń</button>
+          </div>
+
+          <div id="rightSidebarKanbanPane" style="display:flex; flex-direction:column; flex:1; min-height:0; gap:10px;">
+            <div class="right-sidebar-title" style="margin-bottom:0;">
+              <span>AKTYWNE ZADANIA KANBAN</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" id="btnToggleSidebarHideCompleted" class="btn-sidebar-toggle-completed active" onclick="window.toggleHideCompletedSidebarTasks()" title="Zadania w 100% ukończone są ukrywane (kliknij, aby pokazać wszystkie)">Ukryj 100%</button>
+              </div>
+            </div>
+            <div class="right-kanban-list" id="rightKanbanList">
+              <div style="font-size:0.68rem; color:#555; text-align:center; padding:10px;">Ładowanie zadań...</div>
+            </div>
+          </div>
+
+          <div id="rightSidebarPlaybookPane" style="display:none; flex-direction:column; flex:1; min-height:0; gap:8px;">
+            <div class="right-sidebar-title" style="margin-bottom:0;">
+              <span>AKTYWNY PLAYBOOK</span>
+              <div style="display:flex; gap:4px; align-items:center;">
+                <button type="button" id="btnRightPbHideDone" class="btn-sidebar-toggle-completed active" onclick="window.toggleRightSidebarPlaybookHideDone()" title="Ukrywaj lub pokazuj ukończone zadania">Ukryj 100%</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <select id="rightSidebarPlaybookSelect" class="modal-select" style="flex:1; min-width:0; padding:4px 6px; font-size:0.70rem;" onchange="window.selectRightSidebarPlaybook(this.value)">
+                <option value="">Wybierz procedurę...</option>
+              </select>
+              <button type="button" class="btn-sidebar-toggle-completed" onclick="window.openRightSidebarActivePlaybookModal()" title="Otwórz pełne okno procedury" style="padding:4px 7px; color:var(--sw-gold); border-color:#3f3f46;">Pełny</button>
+            </div>
+            <div id="rightSidebarPlaybookBody" class="right-kanban-list" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:0.68rem; color:#71717a; text-align:center; padding:12px;">Ładowanie playbooków...</div>
+            </div>
+          </div>
+
+          <div id="sidebarTagCloud" class="sidebar-tag-cloud" style="display:none; margin-top: auto; padding-top: 10px;"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Editor Overlay -->
+  <div id="articleEditorModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); z-index:3000; justify-content:center; align-items:center; padding:8px;">
+    <div style="background:#111; border:1px solid #333; border-radius:8px; width:98%; max-width:1800px; height:96vh; display:flex; flex-direction:column; box-shadow:0 10px 30px rgba(0,0,0,0.8);">
+      <div style="padding:8px 18px; border-bottom:1px solid #222; display:flex; justify-content:space-between; align-items:center; gap:16px;">
+        <div style="display:flex; align-items:center; gap:16px; flex:1; min-width:0;">
+          <h3 id="editorModalTitle" style="color:var(--sw-gold); font-size:0.92rem; margin:0; white-space:nowrap;">EDYCJA DOKUMENTU</h3>
+          <div style="display:flex; align-items:center; gap:6px; flex:1; max-width:620px; min-width:0;">
+            <label for="editorModalFilenameInput" style="font-size:0.70rem; color:#a1a1aa; font-weight:700; white-space:nowrap;">Nazwa pliku:</label>
+            <input type="text" id="editorModalFilenameInput" class="modal-input" style="flex:1; min-width:180px; background:#000000; border:1px solid #3f3f46; color:#ffffff; padding:4px 8px; font-size:0.75rem; border-radius:4px; font-family:monospace; outline:none;" placeholder="nazwa_pliku.md" title="Edytuj nazwę pliku (zmiana zostanie zapisana przy kliknięciu Zapisz Zmiany)">
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label for="editorModalStatusSelect" style="font-size:0.70rem; color:#a1a1aa; font-weight:700; white-space:nowrap;">Status:</label>
+            <select id="editorModalStatusSelect" class="modal-input" style="background:#000000; border:1px solid #3f3f46; color:#ffffff; padding:4px 8px; font-size:0.72rem; border-radius:4px; outline:none; cursor:pointer;" title="Stopień przetestowania procedury">
+              <option value="untested">Nieprzetestowane</option>
+              <option value="partial">Częściowo</option>
+              <option value="tested">Przetestowane</option>
+            </select>
+          </div>
+          <div style="font-size:0.68rem; color:#71717a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="editorModalFolderDisplay" title="Folder bieżącego dokumentu"></div>
+          <span id="editorModalPath" style="display:none;"></span>
+        </div>
+        <button style="background:none; border:none; color:#aaa; font-size:1.2rem; cursor:pointer; padding:0 4px;" onclick="closeEditorModal()" title="Zamknij (Esc)">X</button>
+      </div>
+
+      <div class="editor-toolbar" style="background:#18181b; padding:6px 12px; border-bottom:1px solid #27272a; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="toolbar-btn" onclick="insertEditorText('bold')" title="Pogrubienie" style="font-weight:bold;">B</button>
+        <button type="button" class="toolbar-btn" onclick="insertEditorText('italic')" title="Kursywa" style="font-style:italic;">I</button>
+        <div class="toolbar-separator" style="width:1px; height:18px; background:#333; margin:0 4px;"></div>
+        <button type="button" class="toolbar-btn" onclick="insertEditorText('h1')" title="Nagłówek H1">H1</button>
+        <button type="button" class="toolbar-btn" onclick="insertEditorText('h2')" title="Nagłówek H2">H2</button>
+        <div class="toolbar-separator" style="width:1px; height:18px; background:#333; margin:0 4px;"></div>
+        <button type="button" class="toolbar-btn" onclick="insertEditorText('code')" title="Wstaw blok kodu (domyślnie bash) lub otocz zaznaczony tekst">Kod</button>
+        <select class="toolbar-btn" onchange="if(this.value){insertEditorCodeLang(this.value); this.value='';}" style="background:#27272a; color:#6ee7b7; border:1px solid #059669; padding:3px 6px; font-size:0.68rem; border-radius:4px; cursor:pointer; outline:none;" title="Wstaw blok kodu w wybranym języku lub kod jednoliniowy">
+          <option value="">Język kodu...</option>
+          <option value="bash">Bash / Shell</option>
+          <option value="powershell">PowerShell</option>
+          <option value="yaml">YAML</option>
+          <option value="json">JSON</option>
+          <option value="python">Python</option>
+          <option value="sql">SQL</option>
+          <option value="dockerfile">Dockerfile</option>
+          <option value="nginx">Nginx</option>
+          <option value="inline">Jednoliniowy (`kod`)</option>
+        </select>
+        <button type="button" class="toolbar-btn" onclick="insertEditorText('table')" title="Tabela">Tabela</button>
+        <button type="button" class="toolbar-btn" onclick="insertEditorText('tags')" title="Wstaw lub edytuj tagi dokumentu (YAML Frontmatter)" style="color:var(--sw-gold); font-weight:700;">Tagi</button>
+        <div class="toolbar-separator" style="width:1px; height:18px; background:#333; margin:0 4px;"></div>
+        <select class="toolbar-btn" onchange="if(this.value){insertEditorText(this.value); this.value='';}" style="background:#27272a; color:#e4e4e7; border:1px solid #3f3f46; padding:3px 6px; font-size:0.68rem; border-radius:4px; cursor:pointer; outline:none;">
+          <option value="">Diagram Mermaid</option>
+          <option value="mermaid">Diagram Architektury (Architecture)</option>
+          <option value="mermaid_flow">Schemat Blokowy (Flowchart)</option>
+          <option value="mermaid_seq">Diagram Sekwencji (Sequence)</option>
+          <option value="mermaid_git">Wykres Git (Git Graph)</option>
+          <option value="mermaid_pie">Wykres Kołowy (Pie Chart)</option>
+          <option value="mermaid_gantt">Harmonogram Gantta (Gantt Chart)</option>
+          <option value="mermaid_state">Diagram Stanów (State Diagram)</option>
+          <option value="mermaid_class">Diagram Klas (Class Diagram)</option>
+          <option value="mermaid_ad">Diagram Sieci AD (Active Directory)</option>
+          <option value="mermaid_tree">Drzewo Hierarchiczne (Tree / OU Structure)</option>
+        </select>
+        <div class="toolbar-separator" style="width:1px; height:18px; background:#333; margin:0 4px;"></div>
+        <button type="button" class="toolbar-btn" onclick="openEditorImageUpload()" title="Wgraj obraz" style="background:#1e3a8a; color:#fff; border:1px solid #3b82f6; font-size:0.68rem; padding:3px 8px; font-weight:bold;">Wgraj Obraz / Grafikę</button>
+        <input type="file" id="editorImageInput" accept="image/*" style="display:none;" onchange="handleEditorImageUpload(event)">
+        <button type="button" class="toolbar-btn" onclick="openFetchRemoteGifModal()" title="Pobierz i zapisz lokalnie GIF z adresu URL" style="background:#4c1d95; color:#e9d5ff; border:1px solid #7c3aed; font-size:0.68rem; padding:3px 8px; font-weight:bold;">Pobierz GIF z URL</button>
+        <div class="toolbar-separator" style="width:1px; height:18px; background:#333; margin:0 4px;"></div>
+        <button type="button" id="btnToggleScrollSync" class="toolbar-btn" onclick="toggleEditorScrollSync()" title="Przełącz synchroniczne przewijanie edytora i podglądu" style="background:#1c1917; color:#fbbf24; border:1px solid #78350f; font-size:0.68rem; padding:3px 8px; font-weight:600;">Scroll Sync: WŁ</button>
+        <div class="toolbar-separator" style="width:1px; height:18px; background:#333; margin:0 4px;"></div>
+        <button type="button" class="toolbar-btn" onclick="openDocumentHistoryModal()" title="Historia wersji tego dokumentu (do 10 kopii archiwalnych)" style="background:#0f172a; color:#38bdf8; border:1px solid #0284c7; font-size:0.68rem; padding:3px 8px; font-weight:600;">Historia (do 10)</button>
+      </div>
+
+      <div style="flex:1; display:flex; min-height:0; overflow:hidden;">
+        <div style="flex:1; display:flex; flex-direction:column; padding:12px; border-right:1px solid #222;">
+          <div class="editor-input-container">
+            <div id="editorHighlights" aria-hidden="true"></div>
+            <textarea id="editorTextarea" placeholder="Wprowadź treść Markdown..." oninput="updateEditorPreview()" onscroll="syncEditorScroll()"></textarea>
+          </div>
+        </div>
+        <div style="flex:1; display:flex; flex-direction:column; padding:12px; min-width:0; background:#0c0c0d;">
+          <div id="editorPreview" class="markdown-body" onscroll="syncPreviewScroll()" style="flex:1; width:100%; overflow-y:auto; padding:12px; border:1px solid #27272a; border-radius:4px; font-size:0.85rem; color:#ccc;"></div>
+        </div>
+      </div>
+
+      <div style="padding:10px 18px; border-top:1px solid #222; display:flex; justify-content:space-between; align-items:center; background:#0a0a0a;">
+        <button class="btn-action" style="background:#991b1b; border:1px solid #ef4444; color:#ffffff; font-weight:600; font-size:0.68rem; padding:4px 8px; border-radius:4px; cursor:pointer;" onclick="deleteCurrentArticleFromModal()">USUŃ DOKUMENT</button>
+        <span id="editorSaveStatus" style="font-size:0.75rem; color:#888; font-weight:600;">Wszystkie zmiany zapisane</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-action" style="background:#0f172a; border:1px solid #0284c7; color:#38bdf8; font-weight:600; font-size:0.68rem; padding:4px 8px; border-radius:4px; cursor:pointer;" onclick="openDocumentHistoryModal()" title="Przeglądaj historię do 10 wersji tego dokumentu">HISTORIA WERSJI</button>
+          <button class="btn-action" style="background:#27272a; border:1px solid #3f3f46; color:#ffffff; font-weight:600; font-size:0.68rem; padding:4px 8px; border-radius:4px; cursor:pointer;" onclick="closeEditorModal()">ZAMKNIJ</button>
+          <button class="btn-action" style="background:var(--sw-gold); border:1px solid var(--sw-gold); color:#000000; font-weight:600; font-size:0.68rem; padding:4px 8px; border-radius:4px; cursor:pointer;" onclick="saveCurrentArticleFromModal()">ZAPISZ ZMIANY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Historii Wersji Dokumentu -->
+  <div id="documentHistoryModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3200;">
+    <div class="custom-modal" style="max-width: 950px; width: 95%; height: 85vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 style="color:#38bdf8; margin:0; font-size:0.95rem;">HISTORIA WERSJI DOKUMENTU</h3>
+          <div id="docHistoryPathDisplay" style="font-size:0.72rem; color:#71717a; margin-top:2px; font-family:monospace;"></div>
+        </div>
+        <button class="modal-close-btn" onclick="closeDocumentHistoryModal()">X</button>
+      </div>
+      <div class="modal-body" style="flex:1; display:flex; gap:12px; min-height:0; padding:12px; overflow:hidden;">
+        <!-- Lewa kolumna: Lista wersji -->
+        <div style="width:280px; display:flex; flex-direction:column; background:#141416; border:1px solid #27272a; border-radius:6px; overflow:hidden;">
+          <div style="padding:8px 10px; background:#18181b; border-bottom:1px solid #27272a; font-size:0.72rem; color:#a1a1aa; font-weight:700; display:flex; justify-content:space-between;">
+            <span>ZAPISANE WERSJE</span>
+            <span id="docHistoryCountBadge" style="color:#38bdf8;">(0/10)</span>
+          </div>
+          <div id="docHistoryListContainer" style="flex:1; overflow-y:auto; padding:6px; display:flex; flex-direction:column; gap:4px;">
+            <!-- Dynamiczne pozycje wersji -->
+          </div>
+        </div>
+        <!-- Prawa kolumna: Podgląd wybranej wersji -->
+        <div style="flex:1; display:flex; flex-direction:column; background:#141416; border:1px solid #27272a; border-radius:6px; overflow:hidden;">
+          <div style="padding:8px 12px; background:#18181b; border-bottom:1px solid #27272a; display:flex; justify-content:space-between; align-items:center;">
+            <div id="docHistoryPreviewMeta" style="font-size:0.72rem; color:#d4d4d8;">Wybierz wersję z listy po lewej stronie</div>
+            <button id="btnRestoreDocVersion" class="btn-action" style="display:none; background:#0284c7; border:1px solid #38bdf8; color:#ffffff; font-weight:700; font-size:0.7rem; padding:4px 10px; border-radius:4px;" onclick="submitRestoreDocumentVersion()">PRZYWRÓĆ TĘ WERSJĘ</button>
+          </div>
+          <div id="docHistoryPreviewContent" style="flex:1; overflow-y:auto; padding:12px; font-family:monospace; font-size:0.78rem; line-height:1.5; color:#e4e4e7; white-space:pre-wrap; background:#09090b;">
+            Brak wybranej wersji
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:10px 16px; border-top:1px solid #27272a; display:flex; justify-content:flex-end;">
+        <button class="btn-secondary" onclick="closeDocumentHistoryModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Item Modal Overlay -->
+  <div id="createItemModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); z-index:3000; justify-content:center; align-items:center; padding:20px;">
+    <div style="background:#111; border:1px solid #333; border-radius:8px; width:90%; max-width:650px; display:flex; flex-direction:column; box-shadow:0 10px 30px rgba(0,0,0,0.8);">
+      <div style="padding:14px 18px; border-bottom:1px solid #222; display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--sw-gold); font-size:1.0rem;">DODAJ NOWY ELEMENT DO WIKI</h3>
+        <button style="background:none; border:none; color:#aaa; font-size:1.2rem; cursor:pointer;" onclick="closeCreateItemModal()">X</button>
+      </div>
+
+      <div style="padding:20px; display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <label style="display:block; margin-bottom:6px; color:#ccc; font-size:0.78rem; font-weight:bold;">1. Co chcesz utworzyć?</label>
+          <div style="display:flex; gap:12px;">
+            <label style="flex:1; background:#1c1c1f; border:1px solid #333; padding:10px 14px; border-radius:4px; cursor:pointer; font-size:0.8rem; color:#fff; display:flex; align-items:center; gap:8px;">
+              <input type="radio" name="itemType" value="doc" checked onchange="toggleCreateItemType()">
+              <span>Nowy Dokument (Artykuł)</span>
+            </label>
+            <label style="flex:1; background:#1c1c1f; border:1px solid #333; padding:10px 14px; border-radius:4px; cursor:pointer; font-size:0.8rem; color:#fff; display:flex; align-items:center; gap:8px;">
+              <input type="radio" name="itemType" value="folder" onchange="toggleCreateItemType()">
+              <span>Nowy Dział (Podsekcja / Folder)</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label id="createItemParentLabel" style="display:block; margin-bottom:6px; color:#ccc; font-size:0.78rem; font-weight:bold;">2. Wybierz sekcję nadrzędną (Kategorię / Dział):</label>
+          <select id="createItemParentSelect" style="width:100%; background:#000; border:1px solid #444; color:#fff; padding:8px 12px; border-radius:4px; font-size:0.82rem; outline:none;">
+            <!-- Dynamically populated via app.js -->
+          </select>
+        </div>
+
+        <div id="createItemNameGroup" style="display:none;">
+          <label id="createItemNameLabel" style="display:block; margin-bottom:6px; color:#ccc; font-size:0.78rem; font-weight:bold;">3. Nazwa nowego dokumentu (tytuł):</label>
+          <input type="text" id="createItemNameInput" placeholder="np. Podstawy_OSPF" style="width:100%; background:#000; border:1px solid #444; color:#fff; padding:8px 12px; border-radius:4px; font-size:0.82rem; outline:none;">
+        </div>
+        <div id="createItemDocHint" style="font-size:0.75rem; color:#a1a1aa; background:#141416; border:1px solid #27272a; border-radius:4px; padding:8px 10px;">
+          Nazwa dokumentu i nazwa pliku zostaną automatycznie pobrane z pierwszego nagłówka <code>#</code> po wpisaniu i zapisaniu treści w edytorze.
+        </div>
+
+
+      </div>
+
+      <div style="padding:14px 18px; border-top:1px solid #222; display:flex; justify-content:flex-end; gap:8px; background:#0a0a0a;">
+        <button class="btn-action" style="background:#27272a; border:1px solid #3f3f46; color:#ffffff; font-weight:600; font-size:0.68rem; padding:4px 8px; border-radius:4px; cursor:pointer;" onclick="closeCreateItemModal()">ANULUJ</button>
+        <button class="btn-action" style="background:var(--sw-gold); border:1px solid var(--sw-gold); color:#000000; font-weight:600; font-size:0.68rem; padding:4px 8px; border-radius:4px; cursor:pointer;" onclick="submitCreateItemForm()">UTWÓRZ ELEMENT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Client Script -->
+  <script src="/public/app.js?v=0.46"></script>
+
+  <!-- Custom Modal Overlays for Kanban -->
+  <div id="addTaskModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal">
+      <div class="modal-header">
+        <h3>NOWE ZADANIE SYSTEMOWE</h3>
+        <button class="modal-close-btn" onclick="closeAddTaskModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#18181b; border:1px solid #333; padding:10px; border-radius:6px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="modal-label" style="margin-bottom:0; color:var(--sw-gold); font-weight:bold;">Wybierz Szablon Zadania (Opcjonalnie)</label>
+            <button type="button" class="btn-secondary" style="font-size:0.68rem; padding:3px 8px; cursor:pointer;" onclick="saveCurrentDraftAsTemplate()">Zapamiętaj jako Szablon</button>
+          </div>
+          <select id="taskTemplateSelect" class="modal-select" onchange="applySelectedTaskTemplate()">
+            <option value="">-- Wybierz czysty formularz lub szablon --</option>
+          </select>
+        </div>
+        <div>
+          <label class="modal-label">Tytuł zadania *</label>
+          <input type="text" id="taskTitleInput" placeholder="Wprowadź tytuł zadania..." class="modal-input">
+        </div>
+        <div class="modal-row">
+          <div>
+            <label class="modal-label">Kategoria</label>
+            <select id="taskCategorySelect" class="modal-select">
+              <option value="SysAdmin">SysAdmin</option>
+              <option value="DevOps">DevOps</option>
+              <option value="CyberSec">CyberSec</option>
+              <option value="Network">Network</option>
+              <option value="Database">Database</option>
+            </select>
+          </div>
+          <div>
+            <label class="modal-label">Priorytet</label>
+            <select id="taskPrioritySelect" class="modal-select">
+              <option value="low">Niski</option>
+              <option value="medium" selected>Średni</option>
+              <option value="high">Wysoki</option>
+            </select>
+          </div>
+        </div>
+                <div>
+          <label class="modal-label">Opis zadania (opcjonalny)</label>
+          <textarea id="taskDescInput" placeholder="Opis szegółowy lub wytyczne..." class="modal-textarea"></textarea>
+        </div>
+        <div>
+          <label class="modal-label">Podzadania (checklisty)</label>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <input type="text" id="newSubtaskInput" placeholder="Treść nowego podzadania..." class="modal-input" onkeydown="if(event.key==='Enter'){event.preventDefault(); addSubtaskToModal();}">
+            <button type="button" class="btn-secondary" onclick="addSubtaskToModal()">+ Dodaj</button>
+          </div>
+          <div id="modalSubtasksList" style="display:flex; flex-direction:column; gap:4px; max-height:120px; overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeAddTaskModal()">Anuluj</button>
+        <button class="btn-action" onclick="submitNewTask()">Zapisz Zadanie</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="archiveModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3>ARCHIWUM ZADAŃ ZROBIONYCH</h3>
+        <button class="modal-close-btn" onclick="closeArchiveModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="archived-list" id="archivedTasksList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeArchiveModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+  <div id="importFileModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal">
+      <div class="modal-header">
+        <h3>IMPORTUJ DOKUMENTY (PLIKI / FOLDER / URL)</h3>
+        <button class="modal-close-btn" onclick="closeImportFileModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; border-bottom:1px solid #333; margin-bottom:14px; gap:10px;">
+          <button id="importTabFileBtn" onclick="switchImportTab('file')" style="background:#222; color:#fff; border:none; padding:6px 12px; border-radius:4px 4px 0 0; font-size:0.75rem; cursor:pointer; font-weight:700;">Z dysku</button>
+          <button id="importTabUrlBtn" onclick="switchImportTab('url')" style="background:none; color:#888; border:none; padding:6px 12px; border-radius:4px 4px 0 0; font-size:0.75rem; cursor:pointer;">Z linku / URL</button>
+        </div>
+
+        <div>
+          <label class="modal-label">Katalog Docelowy *</label>
+          <select id="importFolderSelect" class="modal-select">
+            <!-- Dynamicznie ładowane foldery -->
+          </select>
+        </div>
+
+        <div id="importTabFileContent" style="margin-top: 10px;">
+          <label class="modal-label">Dodaj pliki (.md, .html, .htm, .txt — możesz wybierać wielokrotnie)</label>
+          <input type="file" id="importFileInput" accept=".md,.html,.htm,.txt" multiple onchange="window.handleImportPickerChange('files')" class="modal-input" style="background:#111; color:#fff; border:1px solid #333; padding:6px; width:100%;">
+          <label class="modal-label" style="margin-top:10px;">Dodaj foldery z dysku (wybierz jeden lub dodawaj kolejne foldery — zachowuje podkatalogi)</label>
+          <input type="file" id="importFolderInput" webkitdirectory directory multiple onchange="window.handleImportPickerChange('folder')" class="modal-input" style="background:#111; color:#fff; border:1px solid #333; padding:6px; width:100%;">
+          <div id="importSelectionSummary" style="margin-top:10px; font-size:0.75rem; color:#a1a1aa; background:#141416; border:1px solid #27272a; border-radius:4px; padding:8px; display:none;"></div>
+        </div>
+
+        <div id="importTabUrlContent" style="margin-top: 10px; display:none;">
+          <div style="margin-bottom:10px;">
+            <label class="modal-label">Adres URL strony/artykułu *</label>
+            <input type="text" id="importUrlInput" placeholder="https://np.niebezpiecznik.pl/artykul-o-pfsense" class="modal-input" style="width:100%; background:#111; color:#fff; border:1px solid #333; padding:6px; border-radius:4px; font-size:0.75rem;">
+          </div>
+          <div>
+            <label class="modal-label">Nazwa nowego pliku (np. Konfiguracja_pfSense) *</label>
+            <input type="text" id="importUrlFilename" placeholder="np. Konfiguracja_pfSense" class="modal-input" style="width:100%; background:#111; color:#fff; border:1px solid #333; padding:6px; border-radius:4px; font-size:0.75rem;">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeImportFileModal()">Anuluj</button>
+        <button class="btn-action" onclick="submitImport()">Importuj</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="movePageModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 680px; width: 95%;">
+      <div class="modal-header">
+        <h3>PRZENIESIENIE DOKUMENTU</h3>
+        <button class="modal-close-btn" onclick="closeMovePageModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Aktualna lokalizacja</label>
+          <input type="text" id="movePageCurrentPath" readonly style="width:100%; background:#1c1c1f; color:#888; border:1px solid #333; padding:8px; border-radius:4px; font-size:0.78rem; outline:none;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Nowa lokalizacja (Folder docelowy) *</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="font-size:0.7rem; color:#888;">Wpisz lub edytuj ścieżkę z klawiatury albo kliknij podpowiedź z listy poniżej:</div>
+            <button type="button" class="btn-secondary" style="font-size:0.65rem; padding:2px 8px; cursor:pointer;" onclick="window.resetMovePageToCurrentFolder()" title="Przywróć bieżący folder dokumentu">Bieżący folder</button>
+          </div>
+          <div style="position:relative; margin-bottom:6px;">
+            <input type="text" id="movePageFolderInput" placeholder="np. 04_Proxmox/01_Proxmox_VE/99_Studium_przypadku" class="modal-input" style="width:100%; padding:8px 10px; font-size:0.82rem; background:#000; border:1px solid #444; color:#ffffff; font-family:monospace;" oninput="window.onMovePageFolderInput(this.value)">
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:0.7rem; color:#71717a;">
+            <span>Szybki wybór z istniejącego drzewa folderów:</span>
+            <span id="movePageFolderCount" style="color:var(--sw-gold); font-weight:600;"></span>
+          </div>
+          <div id="movePageFolderList" style="max-height: 190px; overflow-y: auto; background: #0c0c0e; border: 1px solid #333336; border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 3px;">
+            <!-- Dynamicznie renderowane foldery -->
+          </div>
+          <select id="movePageTargetSelect" style="display:none;"></select>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Nazwa pliku (opcjonalnie zmień) *</label>
+          <input type="text" id="movePageNameInput" class="modal-input" style="width:100%; background:#000; border:1px solid #444; color:#fff; padding:8px; border-radius:4px; font-size:0.8rem; outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitMovePage();}">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeMovePageModal()">Anuluj</button>
+        <button class="btn-action" onclick="submitMovePage()">Zapisz i przenieś</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Potwierdzenia Usunięcia Folderu / Działu -->
+  <div id="deleteFolderModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 style="color:#ef4444;">POTWIERDZENIE USUNIĘCIA KATALOGU</h3>
+        <button class="modal-close-btn" onclick="closeDeleteFolderModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:#ccc; margin-bottom:12px; line-height:1.4;">
+          Czy na pewno chcesz usunąć poniższy katalog wraz z całą jego zawartością?
+        </p>
+        <div style="background:#18181b; border:1px solid #3f3f46; border-radius:6px; padding:10px 12px; margin-bottom:12px;">
+          <div style="font-size:0.7rem; color:#888; margin-bottom:4px;">Katalog docelowy:</div>
+          <div id="deleteFolderTitleDisplay" style="color:var(--sw-gold); font-weight:bold; font-size:0.85rem; margin-bottom:6px;"></div>
+          <div style="font-size:0.7rem; color:#888; margin-bottom:2px;">Ścieżka w systemie:</div>
+          <div id="deleteFolderPathDisplay" style="color:#ffffff; font-family:monospace; font-size:0.74rem; word-break:break-all; margin-bottom:8px;"></div>
+          <div style="display:flex; gap:16px; border-top:1px solid #27272a; padding-top:6px; font-size:0.72rem; color:#a1a1aa;">
+            <span>Pliki wewnątrz: <strong id="deleteFolderFilesCount" style="color:#fff;">0</strong></span>
+            <span>Podkatalogi: <strong id="deleteFolderDirsCount" style="color:#fff;">0</strong></span>
+          </div>
+        </div>
+        <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:4px; padding:8px 10px; font-size:0.72rem; color:#fca5a5; line-height:1.4;">
+          Katalog zostanie bezpiecznie przeniesiony do kosza systemowego (.trash). W razie potrzeby administrator może przywrócić dane z poziomu serwera.
+        </div>
+        <input type="hidden" id="deleteFolderTargetRel" value="">
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeDeleteFolderModal()">Anuluj</button>
+        <button class="btn-action" style="background:#ef4444; color:#fff; font-weight:bold;" onclick="submitDeleteFolder()">Potwierdzam, usuń folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Przenoszenia Folderu / Działu -->
+  <div id="moveFolderModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 680px; width: 95%;">
+      <div class="modal-header">
+        <h3 style="color:#60a5fa;">PRZENIESIENIE KATALOGU / DZIAŁU</h3>
+        <button class="modal-close-btn" onclick="closeMoveFolderModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Przenoszony folder (źródło)</label>
+          <input type="text" id="moveFolderCurrentPath" readonly style="width:100%; background:#1c1c1f; color:#888; border:1px solid #333; padding:8px; border-radius:4px; font-size:0.78rem; outline:none;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Katalog nadrzędny (miejsce docelowe) *</label>
+          <div style="font-size:0.7rem; color:#888; margin-bottom:6px;">Wybierz dział/kategorię lub wpisz ścieżkę, do której folder ma zostać przeniesiony:</div>
+          <div style="position:relative; margin-bottom:6px;">
+            <input type="text" id="moveFolderTargetInput" placeholder="np. 01_Cyberbezpieczenstwo lub zostaw puste dla poziomu głównego" class="modal-input" style="width:100%; padding:8px 10px; font-size:0.82rem; background:#000; border:1px solid #444; color:#ffffff; font-family:monospace;" oninput="window.onMoveFolderTargetInput(this.value)">
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:0.7rem; color:#71717a;">
+            <span>Dostępne lokalizacje docelowe:</span>
+            <span id="moveFolderTargetCount" style="color:var(--sw-gold); font-weight:600;"></span>
+          </div>
+          <div id="moveFolderTargetList" style="max-height: 190px; overflow-y: auto; background: #0c0c0e; border: 1px solid #333336; border-radius: 6px; padding: 6px; display: flex; flex-direction: column; gap: 3px;">
+            <!-- Dynamicznie renderowane foldery docelowe -->
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Nazwa folderu (opcjonalnie zmień)</label>
+          <input type="text" id="moveFolderNameInput" class="modal-input" style="width:100%; background:#000; border:1px solid #444; color:#fff; padding:8px; border-radius:4px; font-size:0.8rem; outline:none;">
+        </div>
+        <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:4px; padding:8px 10px; font-size:0.72rem; color:#93c5fd; line-height:1.4;">
+          Wszystkie pliki i podfoldery wewnątrz zostaną automatycznie przeniesione, a menu nawigacji oraz indeks wyszukiwarki zaktualizowane.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeMoveFolderModal()">Anuluj</button>
+        <button class="btn-action" style="background:#1e3a8a; border:1px solid #3b82f6; color:#fff; font-weight:bold;" onclick="submitMoveFolder()">Zapisz i przenieś folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Zmiany Nazwy Folderu / Działu [dodane] -->
+  <div id="renameFolderModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 520px; width: 95%;">
+      <div class="modal-header">
+        <h3 style="color:#facc15;">ZMIANA NAZWY FOLDERU / DZIAŁU</h3>
+        <button class="modal-close-btn" onclick="closeRenameFolderModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Lokalizacja w systemie</label>
+          <input type="text" id="renameFolderCurrentPath" readonly style="width:100%; background:#1c1c1f; color:#888; border:1px solid #333; padding:8px; border-radius:4px; font-size:0.78rem; outline:none; font-family:monospace;">
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="modal-label">Nowa nazwa folderu *</label>
+          <input type="text" id="renameFolderNameInput" class="modal-input" placeholder="Wprowadź nową nazwę folderu..." style="width:100%; background:#000; border:1px solid #444; color:#fff; padding:8px 10px; border-radius:4px; font-size:0.85rem; outline:none;">
+          <div style="font-size:0.7rem; color:#888; margin-top:4px;">Nazwa nie powinna zawierać znaków specjalnych ani ukośników.</div>
+        </div>
+        <div style="background:rgba(234,179,8,0.08); border:1px solid rgba(234,179,8,0.25); border-radius:4px; padding:8px 10px; font-size:0.72rem; color:#fde047; line-height:1.4;">
+          Zmiana nazwy folderu automatycznie zaktualizuje ścieżki wszystkich zawartych w nim dokumentów oraz drzewo nawigacji.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeRenameFolderModal()">Anuluj</button>
+        <button class="btn-action" style="background:#ca8a04; border:1px solid #eab308; color:#000; font-weight:bold;" onclick="submitRenameFolder()">Zapisz nową nazwę</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Czyszczenia Osieroconych Grafik -->
+  <div id="orphanedImagesModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 680px; width: 95%;">
+      <div class="modal-header">
+        <h3 style="color:#60a5fa;">CZYSZCZENIE OSIEROCONYCH GRAFIK</h3>
+        <button class="modal-close-btn" onclick="closeOrphanedImagesModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:#ccc; margin-bottom:12px; line-height:1.4;">
+          Poniższe pliki graficzne z folderu <code>public/images/</code> nie są linkowane w żadnym aktywnym dokumencie Markdown. Możesz je bezpiecznie przenieść do kosza systemowego.
+        </p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:0.75rem; color:#a1a1aa;">
+            Znaleziono: <strong id="orphanedCountDisplay" style="color:var(--sw-gold);">0</strong> grafik (<span id="orphanedSizeDisplay" style="color:#fff;">0 MB</span>)
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-secondary" style="font-size:0.68rem; padding:3px 8px;" onclick="toggleSelectAllOrphaned(true)">Zaznacz wszystkie</button>
+            <button class="btn-secondary" style="font-size:0.68rem; padding:3px 8px;" onclick="toggleSelectAllOrphaned(false)">Odznacz</button>
+          </div>
+        </div>
+        <div id="orphanedImagesList" style="max-height: 280px; overflow-y: auto; background: #0c0c0e; border: 1px solid #333336; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+          <!-- Dynamicznie ładowane osierocone grafiki -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeOrphanedImagesModal()">Zamknij</button>
+        <button class="btn-action" id="btnDeleteSelectedOrphaned" style="background:#ef4444; color:#fff; font-weight:bold;" onclick="submitDeleteOrphanedImages()">Usuń zaznaczone grafiki</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kosza Bazy Wiedzy (Dokumenty i Katalogi) -->
+  <div id="trashDocumentsModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 820px; width: 95%;">
+      <div class="modal-header">
+        <h3 style="color:#f87171;">KOSZ BAZY WIEDZY</h3>
+        <button class="modal-close-btn" onclick="closeTrashDocumentsModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:#ccc; margin-bottom:12px; line-height:1.4;">
+          Poniżej znajdują się usunięte artykuły oraz katalogi zachowane w koszu systemowym (<code>docs/.trash/</code>). Możesz je w każdej chwili przywrócić do pierwotnej lokalizacji w bazie wiedzy lub trwale usunąć.
+        </p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:0.75rem; color:#a1a1aa;">
+            Elementy w koszu: <strong id="trashDocumentsCount" style="color:var(--sw-gold);">0</strong>
+          </div>
+          <button class="btn-action" style="background:#7f1d1d; border:1px solid #ef4444; color:#fff; font-size:0.7rem; padding:4px 10px;" onclick="purgeAllTrashDocuments()">Opróżnij cały kosz</button>
+        </div>
+        <div id="trashDocumentsList" style="max-height: 350px; overflow-y: auto; background: #0c0c0e; border: 1px solid #333336; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+          <!-- Dynamicznie renderowane elementy kosza -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeTrashDocumentsModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Rotacyjnych Kopii Zapasowych -->
+  <div id="backupsModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 750px; width: 95%;">
+      <div class="modal-header">
+        <h3 style="color:#60a5fa;">KOPIE ZAPASOWE BAZY WIEDZY</h3>
+        <button class="modal-close-btn" onclick="closeBackupsModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:#ccc; margin-bottom:12px; line-height:1.4;">
+          System automatycznie tworzy rotacyjne archiwa bazy wiedzy co 24 godziny, zachowując 7 najnowszych kopii zapasowych (polityka retencji). Możesz również wygenerować nową kopię zapasową w dowolnym momencie.
+        </p>
+        <div id="backupsStatusBanner" style="background:#131316; border:1px solid #27272a; border-radius:6px; padding:10px 12px; margin-bottom:12px; font-size:0.75rem; color:#d4d4d8;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
+            <div>Harmonogram: <strong id="backupSchedMode" style="color:#60a5fa;">Cykliczny (co 24h)</strong></div>
+            <div>Retencja: <strong id="backupSchedKeep" style="color:#93c5fd;">7 najnowszych kopii</strong></div>
+            <div>Ostatnia kopia: <strong id="backupSchedLast" style="color:#e4e4e7;">-</strong></div>
+            <div>Kolejna kopia: <strong id="backupSchedNext" style="color:#6ee7b7;">-</strong></div>
+          </div>
+          <div id="backupsPermWarning" style="display:none; margin-top:8px; padding:8px 10px; background:#450a0a; border:1px solid #ef4444; border-radius:4px; color:#fca5a5; font-size:0.72rem; line-height:1.4;">
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="font-size:0.75rem; color:#a1a1aa;">
+            Dostępne kopie na serwerze: <strong id="backupsCountDisplay" style="color:var(--sw-gold);">0</strong> (limit retencji: 7)
+          </div>
+          <button class="btn-action" id="btnTriggerManualBackup" style="background:#1e3a8a; border:1px solid #3b82f6; color:#ffffff; font-weight:700; font-size:0.7rem; padding:5px 12px;" onclick="triggerManualBackup()">Utwórz Kopię Teraz</button>
+        </div>
+        <div id="backupsListContainer" style="max-height: 320px; overflow-y: auto; background: #0c0c0e; border: 1px solid #333336; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px;">
+          <!-- Dynamicznie ładowana lista kopii -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeBackupsModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal grup kategorii menu górnego -->
+  <div id="categoryGroupsModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="width: 78vw; max-width: 1500px; min-width: 320px; height: 82vh; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 style="color:var(--sw-gold);">ZARZĄDZANIE MENU GÓRNYM I UKŁADEM KAFELKÓW</h3>
+        <button class="modal-close-btn" onclick="window.closeCategoryGroupsModal()">X</button>
+      </div>
+      <div class="modal-body" id="categoryGroupsModalBody" style="flex: 1; overflow-y: auto; padding: 20px;">
+        <!-- Renderowane dynamicznie w app.js -->
+      </div>
+      <div class="modal-footer" id="categoryGroupsModalFooter">
+        <button class="btn-secondary" onclick="window.closeCategoryGroupsModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nowej Procedury / Playbooka -->
+  <div id="addPlaybookModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 1500px; width: 96%; height: 92vh; max-height: 94vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3>NOWA PROCEDURA / PLAYBOOK</h3>
+        <button class="modal-close-btn" onclick="closeAddPlaybookModal()">X</button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px;">
+          <div>
+            <label class="modal-label">Tytuł procedury *</label>
+            <input type="text" id="playbookTitleInput" placeholder="np. Wdrożenie Serwera Klienta X (Proxmox + 8 VM)" class="modal-input" style="font-size: 0.86rem; padding: 7px 10px;">
+          </div>
+          <div>
+            <label class="modal-label">Opis procedury (opcjonalny)</label>
+            <input type="text" id="playbookDescInput" placeholder="Krótki opis celu procedury lub wariantu wdrożenia..." class="modal-input" style="font-size: 0.84rem; padding: 7px 10px;">
+          </div>
+        </div>
+
+        <div class="pb-builder-box" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+            <strong style="color: var(--sw-gold); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Złóż procedurę z Kostek (Modułów)</strong>
+            <input type="text" id="pbBuilderSearchInput" oninput="renderAddPlaybookBlockPicker(this.value)" placeholder="Filtruj kostki..." class="modal-input" style="width: 240px; padding: 5px 10px; font-size: 0.76rem;">
+          </div>
+          <div class="pb-builder-grid" style="flex: 1; min-height: 0;">
+            <div class="pb-builder-col">
+              <div class="pb-builder-col-title">Dostępne kostki w bibliotece</div>
+              <div id="pbBuilderAvailableList" class="pb-builder-list"></div>
+            </div>
+            <div class="pb-builder-col">
+              <div class="pb-builder-col-title">Wybrane etapy w procedurze (<span id="pbBuilderSelectedCount">0</span>)</div>
+              <div id="pbBuilderSelectedList" class="pb-builder-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeAddPlaybookModal()">Anuluj</button>
+        <button class="btn-action" onclick="submitNewPlaybook()">Utwórz Procedurę</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Szczegółów / Realizacji Procedury (Checklist Runner) -->
+  <div id="playbookDetailModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 1240px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
+          <span id="pbDetailCategoryBadge" class="playbook-cat-tag">Kategoria</span>
+          <h3 id="pbDetailTitle" style="font-size: 1.05rem; color: #fff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Tytuł Procedury</h3>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="btn-secondary" onclick="window.pinPlaybookToRightSidebar(window.getCurrentActivePlaybookId())" title="Przypnij ten playbook do prawego paska bocznego" style="font-size: 0.72rem; padding: 4px 10px; border-color: #d97706; color: #fbbf24;">[Prawy pasek]</button>
+          <button type="button" class="btn-secondary" onclick="window.openClonePlaybookModal(window.getCurrentActivePlaybookId())" title="Utwórz nową niezależną kopię tego playbooka dla konkretnego klienta / serwera" style="font-size: 0.72rem; padding: 4px 10px; border-color: #2563eb; color: #60a5fa;">[Klonuj wdrożenie]</button>
+          <button type="button" class="btn-secondary" onclick="exportCurrentPlaybookMarkdown()" title="Pobierz tę procedurę jako plik Markdown (.md)" style="font-size: 0.72rem; padding: 4px 10px; border-color: #059669; color: #34d399;">[Pobierz .MD]</button>
+          <button type="button" class="btn-secondary" onclick="exportCurrentPlaybookHtml()" title="Pobierz tę procedurę jako samodzielny interaktywny plik HTML (.html)" style="font-size: 0.72rem; padding: 4px 10px; border-color: #0d9488; color: #2dd4bf;">[Pobierz .HTML]</button>
+          <button class="btn-secondary" onclick="resetCurrentPlaybookTasks()" title="Resetuj postęp całej procedury" style="font-size: 0.72rem; padding: 4px 10px;">[Resetuj postęp]</button>
+          <button class="btn-secondary" onclick="deleteCurrentPlaybook()" style="font-size: 0.72rem; padding: 4px 10px; border-color: #7f1d1d; color: #fca5a5;" title="Usuń tę procedurę">[Usuń]</button>
+          <button class="modal-close-btn" onclick="closePlaybookDetailModal()">X</button>
+        </div>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; padding: 18px; flex: 1;">
+        <!-- Opis procedury -->
+        <p id="pbDetailDesc" style="font-size: 0.8rem; color: #a1a1aa; margin: 0 0 14px 0; line-height: 1.4; display: none;"></p>
+
+        <!-- Pasek postępu całościowego -->
+        <div class="playbook-progress-box" style="margin-bottom: 18px; background: #111; padding: 12px; border-radius: 6px; border: 1px solid #27272a;">
+          <div class="playbook-progress-header" style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #ccc; margin-bottom: 6px; font-weight: 600;">
+            <span id="pbDetailProgressText">Postęp realizacji: 0 / 0 zadań (0%)</span>
+            <span id="pbDetailProgressPercent">0%</span>
+          </div>
+          <div class="playbook-progress-bar" style="width: 100%; height: 8px; background: #27272a; border-radius: 4px; overflow: hidden;">
+            <div id="pbDetailProgressBarFill" class="playbook-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Pasek akcji etapów -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+          <strong style="color: var(--sw-gold); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Etapy i Zadania Procedury</strong>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="btn-secondary" onclick="openInsertBlockModal()" style="font-size: 0.72rem; padding: 4px 10px; border-color: #3b82f6; color: #60a5fa;">[+] Wstaw Kostkę z Biblioteki</button>
+            <button type="button" class="btn-action" onclick="addCurrentPlaybookStagePrompt()" style="font-size: 0.72rem; padding: 4px 10px;">[+] Dodaj Pusty Etap</button>
+          </div>
+        </div>
+
+        <!-- Kontener etapów -->
+        <div id="pbDetailStagesContainer" class="playbook-stages-list"></div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 18px; background: #09090b; border-top: 1px solid #27272a;">
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <button type="button" class="btn-secondary" onclick="openInsertBlockModal()" style="font-size: 0.72rem; padding: 5px 12px; border-color: #3b82f6; color: #60a5fa;">[+] Wstaw Kostkę z Biblioteki</button>
+          <button type="button" class="btn-action" onclick="addCurrentPlaybookStagePrompt()" style="font-size: 0.72rem; padding: 5px 12px;">[+] Dodaj Pusty Etap</button>
+        </div>
+        <button class="btn-secondary" onclick="closePlaybookDetailModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Klonowania Playbooka (Uruchom jako nowe wdrożenie) -->
+  <div id="clonePlaybookModalOverlay" class="custom-modal-overlay" style="display:none; z-index: 3200;">
+    <div class="custom-modal" style="max-width: 760px; width: 94%;">
+      <div class="modal-header">
+        <h3>URUCHOM JAKO NOWE WDROŻENIE (KLONOWANIE)</h3>
+        <button class="modal-close-btn" onclick="window.closeClonePlaybookModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="modal-label">Nazwa nowego wdrożenia (np. Klient / Serwer) *</label>
+          <input type="text" id="clonePbTitleInput" class="modal-input" placeholder="np. Klient ABC - Proxmox R760">
+        </div>
+        <div>
+          <label class="modal-label">Krótki opis / środowisko (opcjonalny)</label>
+          <input type="text" id="clonePbDescInput" class="modal-input" placeholder="np. Wdrożenie produkcyjne DC + EMACS + Wazuh...">
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:#d4d4d8; cursor:pointer; margin-top:4px;">
+          <input type="checkbox" id="clonePbResetDoneCheckbox" checked style="accent-color:var(--sw-gold); width:15px; height:15px;">
+          <span>Wyzeruj postęp wszystkich zadań w nowej kopii (start od 0%)</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:#d4d4d8; cursor:pointer;">
+          <input type="checkbox" id="clonePbPinRightCheckbox" checked style="accent-color:var(--sw-gold); width:15px; height:15px;">
+          <span>Przypnij od razu do prawego paska bocznego (zakładka Playbook)</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="window.closeClonePlaybookModal()">Anuluj</button>
+        <button class="btn-action" onclick="window.submitClonePlaybook()">Utwórz wdrożenie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tworzenia / Edycji Kostki (Modułu etapu) -->
+  <div id="playbookBlockModalOverlay" class="custom-modal-overlay" style="display:none; z-index: 3150;">
+    <div class="custom-modal" style="max-width: 1100px; width: 94%; max-height: 92vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 id="playbookBlockModalTitle">NOWA KOSTKA (MODUŁ ETAPU)</h3>
+        <button class="modal-close-btn" onclick="closePlaybookBlockModal()">X</button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; flex: 1;">
+        <div>
+          <label class="modal-label">Nazwa kostki (tytuł etapu) *</label>
+          <input type="text" id="pbBlockTitleInput" placeholder="np. Konfiguracja iDRAC, BIOS i RAID" class="modal-input" style="font-size: 0.88rem; padding: 8px 12px;">
+        </div>
+        <div>
+          <label class="modal-label">Lista zadań w kostce (1 linia = 1 zadanie na checkliście)</label>
+          <textarea id="pbBlockTasksTextarea" class="modal-textarea" style="min-height: 360px; height: 45vh; font-family: monospace; font-size: 0.86rem; line-height: 1.6;" placeholder="Wpisz kolejne punkty, każdy w nowej linii..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closePlaybookBlockModal()">Anuluj</button>
+        <button class="btn-action" onclick="submitPlaybookBlock()">Zapisz Kostkę</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Wstawiania Kostki do otwartej procedury -->
+  <div id="insertBlockModalOverlay" class="custom-modal-overlay" style="display:none; z-index: 3160;">
+    <div class="custom-modal" style="max-width: 960px; width: 94%; max-height: 88vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3>WSTAW KOSTKĘ Z BIBLIOTEKI</h3>
+        <button class="modal-close-btn" onclick="closeInsertBlockModal()">X</button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; flex: 1;">
+        <input type="text" id="insertBlockSearchInput" oninput="renderInsertBlockList(this.value)" placeholder="Szukaj kostki po nazwie lub kategorii..." class="modal-input" style="margin-bottom: 10px;">
+        <div id="insertBlockListContainer" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeInsertBlockModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfiguracji Obserwowanego Stosu Technologicznego (CVE Watchlist) -->
+  <div id="cveWatchlistModalOverlay" class="custom-modal-overlay" style="display:none;">
+    <div class="custom-modal" style="max-width: 700px; width: 95%;">
+      <div class="modal-header">
+        <h3 style="color:var(--sw-gold);">MÓJ STOS TECHNOLOGICZNY (WATCHLIST CVE)</h3>
+        <button class="modal-close-btn" onclick="closeCveWatchlistModal()">X</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.8rem; color:#ccc; margin-bottom:14px; line-height:1.4;">
+          Skonfiguruj komponenty infrastruktury oraz producentów oprogramowania używanych w środowisku. Radar CVE pozwoli natychmiast wyodrębnić aktywne luki bezpieczeństwa (CISA KEV) dotyczące wyłącznie Twojej infrastruktury.
+        </p>
+        
+        <div style="margin-bottom:14px;">
+          <label class="modal-label" style="margin-bottom:6px;">KATEGORIE INFRASTRUKTURY:</label>
+          <div id="cveWatchlistCategoriesContainer" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; background:#111; border:1px solid #27272a; padding:10px; border-radius:4px;">
+            <!-- Generowane dynamicznie -->
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label class="modal-label" for="cveWatchlistVendorsInput">OBSERWOWANI DOSTAWCY I PRODUKTY (rozdzielone przecinkami):</label>
+          <textarea id="cveWatchlistVendorsInput" class="modal-textarea" style="height:80px; font-family:monospace; font-size:0.75rem;" placeholder="np. VMware, Docker, Linux, Nginx, Apache, Microsoft, Fortinet, Palo Alto, Cisco, OpenSSH, PostgreSQL"></textarea>
+          <span style="font-size:0.68rem; color:#71717a;">Wpisz nazwy oprogramowania lub producentów używanych w sieci (dopasowanie częściowe, wielkość liter bez znaczenia).</span>
+        </div>
+
+        <div class="modal-row" style="margin-bottom:6px;">
+          <div>
+            <label class="modal-label" for="cveWatchlistMinScoreSelect">MINIMALNA KRYTYCZNOŚĆ BAZOWA (CVSS):</label>
+            <select id="cveWatchlistMinScoreSelect" class="modal-select">
+              <option value="0">Wszystkie poziomy (od 0.0)</option>
+              <option value="7">Wysokie i Krytyczne (&ge; 7.0)</option>
+              <option value="9">Tylko Krytyczne (&ge; 9.0)</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:8px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.78rem; color:#e4e4e7;">
+              <input type="checkbox" id="cveWatchlistDefaultFilterCheck" style="cursor:pointer; width:15px; height:15px;">
+              <span>Domyślnie aktywuj filtr Mojego Stosu</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeCveWatchlistModal()">Anuluj</button>
+        <button class="btn-action" onclick="saveCveWatchlistModal()">Zapisz Konfigurację</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dodawania / Edycji Sprzętu (Homelab Inventory) -->
+  <div id="inventoryItemModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3200;">
+    <div class="custom-modal" style="max-width: 840px; width: 95%; max-height: 92vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 id="invModalTitle" style="color:var(--sw-gold); margin:0; font-size:1.05rem; text-transform:uppercase;">DODAJ SPRZĘT DO INWENTARZA</h3>
+        <button class="modal-close-btn" onclick="window.closeInventoryItemModal()">X</button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; padding: 18px; flex: 1;">
+        <input type="hidden" id="invItemId" value="">
+        
+        <div style="margin-bottom:12px;">
+          <label class="modal-label" for="invItemName">NAZWA PODZESPOŁU / SPRZĘTU *</label>
+          <input type="text" id="invItemName" class="modal-input" placeholder="np. Samsung 970 EVO Plus 1TB, Kingston Fury 32GB DDR4, Intel X520-DA2" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+          <div>
+            <label class="modal-label" for="invItemCategory">KATEGORIA *</label>
+            <select id="invItemCategory" class="modal-select" onchange="window.handleInvCategoryChange()">
+              <option value="dyski">Dyski i Pamięci Masowe (NVMe, SSD, HDD)</option>
+              <option value="ram">Pamięć RAM (DDR4, DDR5, ECC, SODIMM)</option>
+              <option value="pcie">Karty rozszerzeń (PCIe, Sieć, HBA, GPU)</option>
+              <option value="zasilanie">Zasilanie (Zasilacze ATX, SFX, PoE)</option>
+              <option value="siec">Sieć i Łączność (SFP+, DAC, Switche, AP)</option>
+              <option value="sbc">Platformy, SBC i Komputery (Mini PC, RPi)</option>
+              <option value="akcesoria">Akcesoria, Kable i Montaż (Caddy, Wentylatory)</option>
+              <option value="inne">Inne podzespoły</option>
+            </select>
+          </div>
+          <div>
+            <label class="modal-label" for="invItemSubcategory">PODKATEGORIA / FORMAT</label>
+            <input type="text" id="invItemSubcategory" class="modal-input" placeholder="np. M.2 2280 NVMe, DDR4 UDIMM, 10G SFP+, SATA 2.5">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+          <div>
+            <label class="modal-label" for="invItemCapacity">POJEMNOŚĆ / ROZMIAR (opcjonalnie)</label>
+            <input type="text" id="invItemCapacity" class="modal-input" placeholder="np. 1TB, 32GB, 512GB, 16GB">
+          </div>
+          <div>
+            <label class="modal-label" for="invItemSpecs">PARAMETRY / INTERFEJS</label>
+            <input type="text" id="invItemSpecs" class="modal-input" placeholder="np. 3200MHz CL16, PCIe 3.0 x4, 10Gbps, 650W Gold">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+          <div>
+            <label class="modal-label" for="invItemStatus">STATUS</label>
+            <select id="invItemStatus" class="modal-select">
+              <option value="wolny">Wolny (w zapasie / dostępny)</option>
+              <option value="w_uzyciu">W użyciu (zamontowany w hoscie)</option>
+              <option value="do_testow">Do przetestowania / weryfikacji</option>
+              <option value="zarezerwowany">Zarezerwowany pod projekt</option>
+              <option value="uszkodzony">Uszkodzony / na części</option>
+            </select>
+          </div>
+          <div>
+            <label class="modal-label" for="invItemLocation">LOKALIZACJA FIZYCZNA *</label>
+            <input type="text" id="invItemLocation" list="invLocationSuggestions" class="modal-input" placeholder="np. Pudełko A - Szafa Rack, Szuflada 2 Biurko, Regał">
+            <datalist id="invLocationSuggestions"></datalist>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+          <div>
+            <label class="modal-label" for="invItemSerial">NUMER SERYJNY (S/N) LUB PART NUMBER (P/N)</label>
+            <input type="text" id="invItemSerial" class="modal-input" placeholder="np. S4EWNX0M123456, KF432C16BBK2/32">
+          </div>
+          <div>
+            <label class="modal-label" for="invItemCreatedAt">DATA DODANIA / ZAKUPU</label>
+            <input type="date" id="invItemCreatedAt" class="modal-input">
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="modal-label" for="invItemHost">PRZYPISANY HOST / MASZYNA (opcjonalnie)</label>
+          <input type="text" id="invItemHost" class="modal-input" placeholder="np. Proxmox-Node-01, TrueNAS, Domowy PC">
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="modal-label" for="invItemNotes">NOTATKI / WYNIKI TESTÓW / UWAGI</label>
+          <textarea id="invItemNotes" class="modal-textarea" style="height:60px;" placeholder="np. SMART 100%, 0 bad sectorów, przetestowany MemTestem, zdemontowany z Dell R730..."></textarea>
+        </div>
+
+        <!-- Sekcja Załączania Zdjęć -->
+        <div style="margin-top:16px; border-top:1px solid #27272a; padding-top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <label class="modal-label" style="margin:0;">DOKUMENTACJA ZDJĘCIOWA (ZDJĘCIA TABLICZEK, NAKLEJEK, TESTÓW):</label>
+            <span id="invPhotoCounter" style="font-size:0.7rem; color:#a1a1aa;">0 zdjęć</span>
+          </div>
+
+          <!-- Strefa upuszczania i wyboru pliku / zrobienia zdjęcia -->
+          <div id="invPhotoDropzone" class="inv-photo-dropzone" onclick="document.getElementById('invFileInput').click()" ondragover="window.handleInvPhotoDragOver(event)" ondragleave="window.handleInvPhotoDragLeave(event)" ondrop="window.handleInvPhotoDrop(event)">
+            <input type="file" id="invFileInput" accept="image/*" capture="environment" multiple style="display:none;" onchange="window.handleInvFileInputChange(event)">
+            <div style="color:var(--sw-gold); font-size:0.82rem; font-weight:700; margin-bottom:4px;">+ WYBIERZ PLIKI LUB ZRÓB ZDJĘCIE APARATEM</div>
+            <div style="color:#71717a; font-size:0.72rem;">Możesz również przeciągnąć pliki tutaj lub wkleić bezpośrednio ze schowka (Ctrl + V)</div>
+          </div>
+
+          <!-- Pasek postępu uploadu -->
+          <div id="invUploadProgress" style="display:none; margin-top:8px; font-size:0.72rem; color:var(--sw-gold); background:#18181b; padding:6px 10px; border-radius:4px; border:1px solid #333;">
+            Przesyłanie i optymalizacja zdjęcia...
+          </div>
+
+          <!-- Lista załączonych zdjęć z miniaturkami -->
+          <div id="invPhotosContainer" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn-secondary" onclick="window.closeInventoryItemModal()">Anuluj</button>
+        <button type="button" class="btn-action" onclick="window.saveInventoryItemSubmit()">Zapisz Pozycję</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Importu Masowego Sprzętu (Smart Text Importer) -->
+  <div id="inventoryImportModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3250;">
+    <div class="custom-modal" style="max-width: 960px; width: 95%; max-height: 94vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color:var(--sw-gold); margin:0; font-size:1.05rem; text-transform:uppercase;">IMPORT MASOWY SPRZĘTU (WARIANT 1: PIPE | )</h3>
+        <button class="modal-close-btn" onclick="window.closeInventoryImportModal()">X</button>
+      </div>
+      <div class="modal-body" style="overflow-y: auto; padding: 18px; flex: 1;">
+        <div style="font-size:0.78rem; color:#aaa; margin-bottom:12px; line-height:1.5;">
+          Wklej linie tekstu z podzespołami lub przeciągnij plik tekstowy (<code style="color:var(--sw-gold);">.txt</code> / <code style="color:var(--sw-gold);">.csv</code>).<br>
+          Format kolumn: <strong style="color:#fff;">Nazwa | Kategoria | Pojemność | Lokalizacja | Status | Numer seryjny | Data dodania | Notatki</strong>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" onclick="window.downloadInventoryTemplate()" style="font-size:0.72rem; padding:4px 10px;">
+              Pobierz czysty szablon (.txt)
+            </button>
+            <button type="button" class="btn-secondary" onclick="window.clearInventoryImportText()" style="font-size:0.72rem; padding:4px 10px;">
+              Wyczyść pole
+            </button>
+          </div>
+          <div style="font-size:0.72rem; color:#71717a;">
+            Dozwolone kategorie: <span style="color:#bbb;">dyski, ram, pcie, zasilanie, siec, sbc, akcesoria, inne</span>
+          </div>
+        </div>
+
+        <!-- Strefa upuszczenia pliku i textarea -->
+        <div id="invImportDropzone" class="inv-photo-dropzone" style="min-height:64px; padding:10px; margin-bottom:12px;" onclick="document.getElementById('invImportFileInput').click()" ondragover="window.handleInvImportDragOver(event)" ondragleave="window.handleInvImportDragLeave(event)" ondrop="window.handleInvImportDrop(event)">
+          <input type="file" id="invImportFileInput" accept=".txt,.csv,.log,.tsv,text/plain" style="display:none;" onchange="window.handleInvImportFileInputChange(event)">
+          <div style="color:var(--sw-gold); font-size:0.8rem; font-weight:700;">+ UPUŚĆ PLIK TEKSTOWY TUTAJ LUB KLIKNIJ, ABY WYBRAĆ</div>
+          <div style="color:#71717a; font-size:0.7rem;">Możesz również wkleić tekst ze schowka (Ctrl + V) w poniższym polu</div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <textarea id="invImportTextarea" class="modal-textarea" style="height:140px; font-family:monospace; font-size:0.78rem; line-height:1.4;" placeholder="Samsung 980 PRO NVMe | dyski | 1 TB | Pudelko NVMe | wolny | S5GXNF0R204123 | 2026-11-14 | Sprawny 100%&#10;Crucial Ballistix DDR4 | ram | 16 GB | Szuflada RAM | wolny | BL16G32C16U4B | 2026-10-05 | Kosc 1x16GB&#10;Seagate IronWolf 3.5 | dyski | 4 TB | Szafa Rack | w_uzyciu | ZA1E8974 | 2026-08-20 | Host: pve-node-01" oninput="window.handleInventoryImportTextInput()"></textarea>
+        </div>
+
+        <!-- Tabela Podglądu Rozpoznanych Pozycji (Staging Grid) -->
+        <div id="invImportPreviewSection" style="margin-top:14px; border-top:1px solid #27272a; padding-top:12px; display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--sw-gold);">
+              PODGLĄD ROZPOZNANYCH POZYCJI (<span id="invImportCount">0</span>)
+            </div>
+            <div style="font-size:0.72rem; color:#71717a;">Zweryfikuj poprawność przypisania kolumn przed zatwierdzeniem</div>
+          </div>
+          <div style="max-height:220px; overflow-y:auto; border:1px solid #27272a; border-radius:4px;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.73rem; text-align:left;">
+              <thead style="background:#111; color:#a1a1aa; position:sticky; top:0; z-index:1;">
+                <tr>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">#</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Nazwa</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Kategoria</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Pojemność</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Lokalizacja</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Status</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">S/N</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Data dodania</th>
+                  <th style="padding:6px 8px; border-bottom:1px solid #27272a; text-align:center;">Akcja</th>
+                </tr>
+              </thead>
+              <tbody id="invImportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn-secondary" onclick="window.closeInventoryImportModal()">Anuluj</button>
+        <button type="button" id="invImportConfirmBtn" class="btn-action" onclick="window.confirmInventoryImport()" disabled style="opacity:0.5;">
+          Zatwierdź i Zaimportuj (0 pozycji)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lightbox (Pełny Podgląd Zdjęcia) -->
+  <div id="inventoryLightboxModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3300; background:rgba(0,0,0,0.92); justify-content:center; align-items:center;" onclick="window.closeInventoryLightbox(event)">
+    <div style="position:relative; max-width:92vw; max-height:92vh; display:flex; flex-direction:column; align-items:center;" onclick="event.stopPropagation()">
+      <div style="position:absolute; top:-38px; right:0; display:flex; gap:10px;">
+        <a id="invLightboxDownloadBtn" href="" download target="_blank" class="btn-secondary" style="font-size:0.72rem; padding:4px 10px; text-decoration:none;">Pobierz plik</a>
+        <button type="button" class="modal-close-btn" onclick="window.closeInventoryLightbox()">X</button>
+      </div>
+      <img id="invLightboxImage" src="" alt="Podgląd podzespołu" style="max-width:90vw; max-height:85vh; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,0.9); border:1px solid #333; object-fit:contain;">
+      <div id="invLightboxCaption" style="margin-top:10px; font-size:0.8rem; color:#ccc; text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Auth Lock Overlay (Single-User Gatekeeper) -->
+  <div id="authLockOverlay" class="auth-lock-overlay" style="display:none;">
+    <div class="auth-lock-card">
+      <div class="auth-lock-header">
+        <div class="auth-lock-logo"><span>KnowOps</span> <span class="auth-lock-logo-sub">Wiki</span></div>
+        <div class="auth-lock-title">AUTORYZACJA PANELU</div>
+        <div id="authLockSubtitle" class="auth-lock-subtitle">Wprowadź hasło dostępu, aby odblokować bazę wiedzy.</div>
+      </div>
+      <form id="authLockForm" onsubmit="handleAuthSubmit(event)" class="auth-lock-form">
+        <div class="auth-input-group">
+          <label for="authPasswordInput" class="auth-label">Hasło dostępu</label>
+          <input type="password" id="authPasswordInput" class="auth-password-input" placeholder="Wprowadź hasło..." autocomplete="current-password" required>
+        </div>
+        <div id="authLockError" class="auth-lock-error" style="display:none;"></div>
+        <button type="submit" id="authSubmitBtn" class="auth-submit-btn">Odblokuj panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pobierania Zdalnego GIF / Grafiki z URL -->
+  <div id="fetchRemoteGifModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3200; justify-content:center; align-items:center; background:rgba(0,0,0,0.85);">
+    <div class="custom-modal-card" style="width:90%; max-width:540px; background:#121214; border:1px solid #3f3f46; border-radius:8px; display:flex; flex-direction:column; box-shadow:0 12px 35px rgba(0,0,0,0.85); overflow:hidden;">
+      <div class="modal-header" style="padding:14px 18px; background:#18181b; border-bottom:1px solid #27272a; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-weight:700; font-size:0.92rem; color:#c084fc;">POBIERZ I ZAPISZ LOKALNIE GIF Z URL</div>
+        <button type="button" class="modal-close-btn" onclick="closeFetchRemoteGifModal()" style="background:none; border:none; color:#a1a1aa; font-size:1.1rem; cursor:pointer;">X</button>
+      </div>
+      <div class="modal-body" style="padding:18px; display:flex; flex-direction:column; gap:14px;">
+        <div style="font-size:0.78rem; color:#a1a1aa; line-height:1.4;">
+          Wprowadź bezpośredni adres URL do pliku GIF lub grafiki (np. z oficjalnej dokumentacji Wazuh, GitHub). Zasób zostanie pobrany przez serwer, zweryfikowany pod kątem bezpieczeństwa i trwale zapisany w folderze <code>public/gifs/</code> (lub <code>public/images/</code> dla zdjęć).
+        </div>
+        <div>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#e4e4e7; margin-bottom:4px;">Adres URL zasobu:</label>
+          <input type="url" id="remoteGifUrlInput" placeholder="https://documentation.wazuh.com/current/_images/internal-user1.gif" style="width:100%; background:#1c1917; border:1px solid #3f3f46; border-radius:4px; padding:8px 10px; color:#ffffff; font-size:0.8rem; font-family:monospace; outline:none;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#e4e4e7; margin-bottom:4px;">Własna nazwa pliku (opcjonalnie):</label>
+          <input type="text" id="remoteGifNameInput" placeholder="np. wazuh_tworzenie_uzytkownika" style="width:100%; background:#1c1917; border:1px solid #3f3f46; border-radius:4px; padding:8px 10px; color:#ffffff; font-size:0.8rem; outline:none;">
+        </div>
+        <div id="remoteGifStatusMsg" style="display:none; font-size:0.75rem; padding:8px 10px; border-radius:4px;"></div>
+      </div>
+      <div class="modal-footer" style="padding:12px 18px; background:#18181b; border-top:1px solid #27272a; display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" class="btn-secondary" onclick="closeFetchRemoteGifModal()">Anuluj</button>
+        <button type="button" id="btnSubmitFetchRemoteGif" class="btn-action" onclick="submitFetchRemoteGif()" style="background:#7c3aed; color:#fff; font-weight:700; border:none; padding:7px 16px; border-radius:4px; cursor:pointer;">Pobierz i Wstaw do Edytora</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

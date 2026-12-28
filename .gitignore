@@ -1,0 +1,35 @@
+# DevOpsAI Wiki - Git Ignore Rules
+
+# Exclude User Documentation Directory (Each environment maintains its own docs/)
+docs/
+
+# Exclude User Persistent Data (Kanban, Quick Notes, Task Templates)
+data/
+*.json.bak
+
+# Exclude User Uploaded Images and GIFs
+public/images/*
+!public/images/.gitkeep
+public/gifs/*
+!public/gifs/.gitkeep
+
+# Node.js & Temporary Files
+node_modules/
+npm-debug.log
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Zmienne srodowiskowe - nigdy nie wersjonowac w Git
+.env
+.env.local
+.env.production
+
+# Kompilowane i tworzone lokalnie katalogi
+dist/
+.trash/
+backups/
+scratch/
+step2_rename_folders.sh
+test_check.mjs
