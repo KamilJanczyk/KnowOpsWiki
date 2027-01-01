@@ -1,0 +1,499 @@
+    /* ===== TRYB DRUKU / PDF (Format A4 Portrait) ===== */
+    @page {
+      size: A4 portrait;
+      margin: 12mm 15mm 15mm 15mm;
+    }
+
+    @media print {
+      /* Reset widoku globalnego oraz usuniecie ograniczenia min-width: 1200px */
+      html, body {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-size: 11pt !important;
+        line-height: 1.5 !important;
+      }
+
+      /* Ukryj elementy nawigacyjne, panele boczne, przyciski akcji, modale i toasty */
+      .header,
+      .left-topics-box,
+      .right-kanban-sidebar,
+      .left-sidebar-tools,
+      .pinned-apps-bar,
+      .doc-tabs-pinned-row,
+      .unified-doc-header,
+      .doc-tabs-bar,
+      .breadcrumb-nav,
+      .copy-code-btn,
+      .btn-code-collapse,
+      .header-left-controls,
+      .btn-header-pulpit,
+      .btn-toggle-sidebar,
+      .custom-modal-overlay,
+      .scratchpad-trigger-tab,
+      .scratchpad-drawer,
+      .scratchpad-backdrop,
+      #articleEditorModal,
+      #toastContainer,
+      .article-action-header,
+      .split-pane-right,
+      .btn-split-toggle,
+      .btn-close-split,
+      #articleContentArea > .article-action-header,
+      #articleContentArea > div:first-child {
+        display: none !important;
+      }
+
+      /* Pelna szerokosc i auto-wysokosc dla kontenerow bez wymuszania scrollbarow */
+      .app-shell,
+      .app-main-column,
+      .layout-container {
+        display: block !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .main-content {
+        display: block !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+
+      .content-inner-container {
+        display: block !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .markdown-body {
+        display: block !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        overflow: visible !important;
+      }
+
+      /* Typografia dokumentu dla formatu A4 */
+      .markdown-body h1 {
+        font-size: 18pt !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #333333 !important;
+        margin-top: 0 !important;
+        margin-bottom: 12pt !important;
+        padding-bottom: 6pt !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      .markdown-body h2 {
+        font-size: 14pt !important;
+        color: #111111 !important;
+        border-bottom: 1px solid #cccccc !important;
+        margin-top: 16pt !important;
+        margin-bottom: 8pt !important;
+        padding-bottom: 4pt !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      .markdown-body h3 {
+        font-size: 12pt !important;
+        color: #222222 !important;
+        margin-top: 12pt !important;
+        margin-bottom: 6pt !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      .markdown-body h4,
+      .markdown-body h5,
+      .markdown-body h6 {
+        font-size: 11pt !important;
+        color: #333333 !important;
+        margin-top: 10pt !important;
+        margin-bottom: 4pt !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      .markdown-body p,
+      .markdown-body li {
+        font-size: 10.5pt !important;
+        line-height: 1.5 !important;
+        color: #111111 !important;
+      }
+
+      .markdown-body ul,
+      .markdown-body ol {
+        margin-bottom: 10pt !important;
+        padding-left: 20pt !important;
+      }
+
+      .markdown-body li {
+        margin-bottom: 4pt !important;
+      }
+
+      /* Bloki kodu z automatycznym zawijaniem wierszy dla formatu A4 */
+      .markdown-body pre.code-block-collapsible::after {
+        display: none !important;
+      }
+      .markdown-body pre {
+        background: #f7f7f8 !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 4px !important;
+        padding: 8pt 10pt !important;
+        margin-bottom: 10pt !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+        overflow: visible !important;
+        max-height: none !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .markdown-body pre code {
+        background: transparent !important;
+        color: #1f2937 !important;
+        font-family: Consolas, "Courier New", Courier, monospace !important;
+        font-size: 9pt !important;
+        line-height: 1.4 !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+      }
+
+      .markdown-body code {
+        background: #f3f4f6 !important;
+        color: #b91c1c !important;
+        border: 1px solid #e5e7eb !important;
+        padding: 1pt 3pt !important;
+        border-radius: 3px !important;
+        font-family: Consolas, "Courier New", Courier, monospace !important;
+        font-size: 9.5pt !important;
+        word-break: break-word !important;
+      }
+
+      /* Tabele dopasowane do szerokosci strony A4 */
+      .markdown-body table th {
+        position: static !important;
+        box-shadow: none !important;
+      }
+      .markdown-body code.inline-code-copyable {
+        cursor: default !important;
+        box-shadow: none !important;
+      }
+      .markdown-body table {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-collapse: collapse !important;
+        margin-bottom: 12pt !important;
+        font-size: 9.5pt !important;
+        page-break-inside: auto;
+        table-layout: auto !important;
+      }
+
+      .markdown-body tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .markdown-body th {
+        background: #f3f4f6 !important;
+        color: #111827 !important;
+        font-weight: 700 !important;
+        border: 1px solid #d1d5db !important;
+        padding: 6pt 8pt !important;
+        text-align: left !important;
+      }
+
+      .markdown-body td {
+        border: 1px solid #e5e7eb !important;
+        color: #1f2937 !important;
+        padding: 5pt 8pt !important;
+        word-break: break-word !important;
+      }
+
+      /* Obrazy i diagramy */
+      .markdown-body img {
+        max-width: 100% !important;
+        height: auto !important;
+        border: 1px solid #e5e7eb !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .markdown-body svg {
+        max-width: 100% !important;
+        height: auto !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .mermaid-diagram-container {
+        max-width: 100% !important;
+        overflow: visible !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      /* Bloki wyroznien / Alerty */
+      .markdown-body .markdown-alert {
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        border-left: 4pt solid #3b82f6 !important;
+        padding: 8pt 12pt !important;
+        margin-bottom: 10pt !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .markdown-body .markdown-alert-note {
+        border-left-color: #2563eb !important;
+      }
+
+      .markdown-body .markdown-alert-warning {
+        border-left-color: #d97706 !important;
+      }
+
+      .markdown-body .markdown-alert-caution {
+        border-left-color: #dc2626 !important;
+      }
+
+      .markdown-body .markdown-alert-important {
+        border-left-color: #7c3aed !important;
+      }
+
+      .markdown-body .markdown-alert-tip {
+        border-left-color: #059669 !important;
+      }
+
+      .markdown-body .markdown-alert-title {
+        font-weight: 700 !important;
+        font-size: 10pt !important;
+        margin-bottom: 3pt !important;
+      }
+
+      .markdown-body .markdown-alert-body {
+        color: #111111 !important;
+        font-size: 10pt !important;
+      }
+
+      /* Linki */
+      .markdown-body a {
+        color: #1d4ed8 !important;
+        text-decoration: underline !important;
+      }
+    }
+  
+    /* Dedykowane suwaki dla kazdej kolumny (pojawiaja sie automatycznie w razie potrzeby) */
+    .left-topics-box::-webkit-scrollbar,
+    .main-content::-webkit-scrollbar,
+    .right-kanban-sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .left-topics-box::-webkit-scrollbar-track,
+    .main-content::-webkit-scrollbar-track,
+    .right-kanban-sidebar::-webkit-scrollbar-track {
+      background: #090909;
+    }
+    .left-topics-box::-webkit-scrollbar-thumb,
+    .main-content::-webkit-scrollbar-thumb,
+    .right-kanban-sidebar::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 3px;
+    }
+    .left-topics-box::-webkit-scrollbar-thumb:hover,
+    .main-content::-webkit-scrollbar-thumb:hover,
+    .right-kanban-sidebar::-webkit-scrollbar-thumb:hover {
+      background: var(--sw-gold);
+    }
+
+    /* Syntax Highlighting Overlay w edytorze dokumentow */
+    .editor-input-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #090909;
+      border: 1px solid #27272a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    #editorHighlights,
+    #editorTextarea {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 12px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+      border: none;
+      tab-size: 4;
+    }
+
+    #editorHighlights {
+      color: #f4f4f5;
+      overflow-y: scroll;
+      scrollbar-color: transparent transparent;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #editorHighlights::-webkit-scrollbar {
+      width: 10px;
+    }
+    #editorHighlights::-webkit-scrollbar-thumb {
+      background: transparent;
+    }
+
+    #editorTextarea {
+      z-index: 2;
+      background: transparent;
+      color: transparent;
+      caret-color: #facc15;
+      resize: none;
+      outline: none;
+      overflow-y: scroll;
+      scrollbar-color: #27272a #090909;
+    }
+    #editorTextarea::-webkit-scrollbar {
+      width: 10px;
+    }
+    #editorTextarea::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 4px;
+    }
+    #editorTextarea::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+
+    #editorTextarea::placeholder {
+      color: #666;
+    }
+
+    #editorTextarea::selection {
+      background: rgba(59, 130, 246, 0.45);
+      color: transparent;
+    }
+
+    .editor-img-highlight {
+      color: #38bdf8 !important;
+      background-color: rgba(56, 189, 248, 0.2);
+      outline: 1px dashed rgba(56, 189, 248, 0.6);
+      border-radius: 2px;
+    }
+
+    .editor-code-block {
+      background-color: rgba(16, 185, 129, 0.10);
+      outline: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 3px;
+    }
+    .editor-code-ticks {
+      color: #71717a !important;
+      opacity: 0.85;
+    }
+    .editor-code-lang {
+      color: #facc15 !important;
+    }
+    .editor-code-body {
+      color: #6ee7b7 !important;
+    }
+    .editor-code-inline {
+      background-color: rgba(244, 114, 182, 0.12);
+      outline: 1px solid rgba(244, 114, 182, 0.30);
+      border-radius: 2px;
+    }
+    .editor-code-inline-body {
+      color: #f472b6 !important;
+    }
+
+    /* Style dla etykiet i tagów */
+    .article-tags-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 2px 0;
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #93c5fd;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      font-family: monospace;
+      text-decoration: none;
+    }
+    .tag-pill:hover {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+    .sidebar-tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 0;
+      border-top: 1px solid #222;
+      margin-top: 4px;
+    }
+    .sidebar-tag-item {
+      font-size: 0.64rem;
+      color: #888;
+      background: #141416;
+      border: 1px solid #27272a;
+      padding: 1px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: monospace;
+      transition: all 0.12s ease;
+    }
+    .sidebar-tag-item:hover, .sidebar-tag-item.active {
+      background: var(--sw-gold);
+      color: #000000;
+      border-color: var(--sw-gold);
+      font-weight: bold;
+    }
+

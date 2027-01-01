@@ -1,0 +1,354 @@
+    /* Right Kanban Sidebar Styles */
+    .right-kanban-sidebar {
+      width: 300px;
+      background: #0c0c0c;
+      border-left: 1px solid var(--sw-border);
+      padding: 12px 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), padding 0.22s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease;
+    }
+    .right-kanban-sidebar.collapsed {
+      width: 0 !important;
+      min-width: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      border-left: none !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .right-sidebar-mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #222;
+    }
+    .right-sidebar-mode-tab {
+      background: #141416;
+      border: 1px solid #27272a;
+      color: #a1a1aa;
+      padding: 3px 9px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .right-sidebar-mode-tab:hover {
+      background: #1f1f23;
+      color: #fff;
+      border-color: #3f3f46;
+    }
+    .right-sidebar-mode-tab.active {
+      background: #262419;
+      border-color: var(--sw-gold);
+      color: var(--sw-gold);
+    }
+    .right-pb-stage-card {
+      background: #141416;
+      border: 1px solid #222224;
+      border-left: 3px solid #3b82f6;
+      border-radius: 4px;
+      padding: 7px 8px;
+    }
+    .right-pb-stage-card.all-done {
+      border-left-color: #10b981;
+    }
+    .right-pb-stage-card summary {
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: #f4f4f5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      list-style: none;
+    }
+    .right-pb-stage-card summary::-webkit-details-marker {
+      display: none;
+    }
+    .right-sidebar-title { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 800; color: var(--sw-gold); margin-bottom: 10px; padding-bottom: 4px; border-bottom: 1px solid #222; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-sidebar-toggle-completed {
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      color: #a1a1aa;
+      padding: 1px 6px;
+      font-size: 0.60rem;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      user-select: none;
+      text-transform: none;
+      letter-spacing: normal;
+      transition: all 0.15s ease;
+    }
+    .btn-sidebar-toggle-completed:hover {
+      background: #27272a;
+      color: var(--sw-gold);
+      border-color: var(--sw-gold);
+    }
+    .btn-sidebar-toggle-completed.active {
+      background: rgba(226, 179, 78, 0.15);
+      border-color: var(--sw-gold);
+      color: var(--sw-gold);
+    }
+    .right-kanban-hidden-notice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      margin-top: 4px;
+      background: #141416;
+      border: 1px dashed #27272a;
+      border-radius: 4px;
+      font-size: 0.64rem;
+      color: #71717a;
+    }
+    .btn-kanban-hidden-toggle {
+      background: transparent;
+      border: 1px solid #3f3f46;
+      color: var(--sw-gold);
+      padding: 1px 6px;
+      font-size: 0.60rem;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .btn-kanban-hidden-toggle:hover {
+      background: var(--sw-gold);
+      color: #000000;
+      border-color: var(--sw-gold);
+    }
+    .right-kanban-list { display: flex; flex-direction: column; gap: 8px; }
+    .right-kanban-item { background: #141416; border: 1px solid #222224; border-left: 3px solid var(--sw-gold); padding: 8px; border-radius: 4px; font-size: 0.7rem; }
+    .right-kanban-item.prio-high { border-left-color: #ef4444; }
+    .right-kanban-item.prio-medium { border-left-color: #f59e0b; }
+    .right-kanban-item.prio-low { border-left-color: #10b981; }
+    .right-kanban-item-title { font-weight: 700; color: #fff; margin-bottom: 4px; font-size: 0.74rem; flex: 1; min-width: 0; word-break: break-word; }
+    .right-kanban-item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+    .right-kanban-move-controls { display: flex; gap: 2px; flex-shrink: 0; opacity: 0.6; transition: opacity 0.15s ease; }
+    .right-kanban-item:hover .right-kanban-move-controls { opacity: 1; }
+    .btn-kanban-move {
+      background: #1f1f23; border: 1px solid #333338; color: #a1a1aa; padding: 1px 5px; font-size: 0.65rem;
+      line-height: 1.1; font-family: monospace; font-weight: 700; border-radius: 3px; cursor: pointer; user-select: none;
+      transition: background 0.1s, color 0.1s, border-color 0.1s;
+    }
+    .btn-kanban-move:hover:not(:disabled) { background: #2e2e33; color: var(--sw-gold); border-color: var(--sw-gold); }
+    .btn-kanban-move:disabled { opacity: 0.2; cursor: not-allowed; border-color: transparent; }
+    .btn-kanban-add-subtask { color: #38bdf8; font-weight: 800; padding: 1px 6px; }
+    .btn-kanban-add-subtask:hover { background: #0284c7 !important; color: #ffffff !important; border-color: #38bdf8 !important; }
+    .sidebar-quick-subtask-box { display: none; align-items: center; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #27272a; }
+    .sidebar-subtask-input { flex: 1; min-width: 0; background: #09090b; border: 1px solid #27272a; color: #f4f4f5; padding: 3px 6px; font-size: 0.66rem; border-radius: 3px; outline: none; transition: border-color 0.15s ease; }
+    .sidebar-subtask-input:focus { border-color: var(--sw-gold); }
+    .sidebar-btn-quick-subtask { background: #27272a; border: 1px solid #3f3f46; color: var(--sw-gold); padding: 2px 7px; font-size: 0.68rem; font-weight: 700; border-radius: 3px; cursor: pointer; line-height: 1; transition: all 0.12s ease; }
+    .sidebar-btn-quick-subtask:hover { background: var(--sw-gold); color: #000000; border-color: var(--sw-gold); }
+    .right-kanban-item-progress { font-size: 0.65rem; color: var(--sw-gold); display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 4px; }
+    .right-kanban-subtasks { margin-top: 6px; padding-top: 6px; border-top: 1px solid #222224; }
+    .right-kanban-progress-bar { width: 100%; height: 3px; background: #27272a; border-radius: 2px; overflow: hidden; margin-bottom: 6px; }
+    .right-kanban-progress-fill { height: 100%; background: var(--sw-gold); transition: width 0.2s ease; }
+    .right-kanban-checklist { display: flex; flex-direction: column; gap: 5px; max-height: 200px; overflow-y: auto; padding-right: 2px; }
+    .right-kanban-subtask-item { display: flex; align-items: flex-start; gap: 7px; font-size: 0.73rem; color: #e4e4e7; cursor: pointer; line-height: 1.38; }
+    .right-kanban-subtask-item input[type="checkbox"] { accent-color: var(--sw-gold); cursor: pointer; margin-top: 1px; flex-shrink: 0; }
+    .right-kanban-subtask-done { text-decoration: line-through; color: #71717a; }
+    .right-kanban-subtask-time { font-size: 0.60rem; color: #71717a; margin-left: auto; flex-shrink: 0; font-family: monospace; }
+
+    /* Kanban Styles */
+    .tool-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+    .tool-header h2 { font-size: 1.1rem; color: var(--sw-gold); }
+
+    .kanban-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .kanban-col { background: #111111; border: 1px solid #222222; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; }
+    .col-title { font-size: 0.75rem; font-weight: 800; padding: 6px 8px; border-radius: 4px; margin-bottom: 10px; text-align: center; color: #fff; }
+    .col-todo-title { background: #1e293b; }
+    .col-progress-title { background: #1e3a8a; }
+    .col-review-title { background: #7c2d12; }
+    .col-done-title { background: #064e3b; }
+
+    .task-cards-container {
+      columns: auto 320px;
+      column-gap: 12px;
+      width: 100%;
+      min-height: auto;
+    }
+    .empty-card {
+      column-span: all;
+      font-size: 0.72rem;
+      color: #666;
+      text-align: center;
+      padding: 14px;
+      background: #090909;
+      border: 1px dashed #222;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .kanban-card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      background: #18181b;
+      border: 1px solid #27272a;
+      padding: 10px;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .kanban-card.prio-high { border-left: 3px solid #ef4444; }
+    .kanban-card.prio-medium { border-left: 3px solid #f59e0b; }
+    .kanban-card.prio-low { border-left: 3px solid #10b981; }
+
+    .card-head { display: flex; justify-content: space-between; font-size: 0.65rem; color: #888; }
+    .card-title { font-size: 0.8rem; font-weight: 700; color: #fff; }
+    .card-desc { font-size: 0.72rem; color: #aaa; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; color: #666; margin-top: 4px; }
+    .card-actions button { background: #27272a; border: none; color: #fff; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: 0.65rem; }
+
+    /* Quick Notes Grid */
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .note-card { background: #1c1917; border: 1px solid #44403c; padding: 12px; border-radius: 6px; display: flex; flex-direction: column; gap: 8px; min-height: 160px; }
+    .note-color-gold { border-top: 4px solid var(--sw-gold); }
+    .note-head { display: flex; justify-content: space-between; align-items: center; }
+    .note-title-input { background: none; border: none; color: #fff; font-weight: 700; font-size: 0.82rem; width: 85%; }
+    .note-body-input { background: none; border: none; color: #ccc; font-size: 0.78rem; resize: vertical; min-height: 100px; font-family: inherit; }
+    .note-del-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; }
+
+    /* Markdown Styling */
+    .markdown-body h1 { font-size: 1.5rem; color: #ffffff; margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+    .markdown-body h2 { font-size: 1.2rem; color: var(--sw-heading); margin-top: 18px; margin-bottom: 10px; }
+    .markdown-body h3 { font-size: 1.0rem; color: var(--sw-gold); margin-top: 14px; margin-bottom: 8px; }
+    .markdown-body p { margin-bottom: 12px; font-size: 0.85rem; line-height: 1.5; color: #cccccc; }
+    /* Hiperłącza w treści artykułów i podglądzie Markdown [dodane: Wariant 1, WCAG AAA] */
+    .markdown-body a {
+      color: #38bdf8;
+      text-decoration: underline;
+      text-decoration-color: rgba(56, 189, 248, 0.45);
+      text-underline-offset: 3px;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+      font-weight: 500;
+    }
+    .markdown-body a:hover,
+    .markdown-body a:focus {
+      color: #7dd3fc;
+      text-decoration-color: #38bdf8;
+    }
+    .markdown-body ul, .markdown-body ol { padding-left: 22px; margin-bottom: 14px; }
+    .markdown-body li { margin-bottom: 6px; font-size: 0.85rem; line-height: 1.5; color: #cccccc; }
+    .markdown-body li > ul, .markdown-body li > ol { margin-top: 6px; margin-bottom: 0; padding-left: 20px; }
+    .markdown-body code { background: #1a1a1a; padding: 2px 5px; border-radius: 3px; font-family: monospace; color: #e2e8f0; }
+    .markdown-body pre { background: #121212; border: 1px solid #282828; padding: 12px; border-radius: 6px; overflow-x: auto; margin-bottom: 14px; position: relative; transition: border-color 0.3s ease, box-shadow 0.3s ease; tab-size: 4; }
+    .markdown-body pre.code-block-last-copied {
+      border-color: var(--sw-gold) !important;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.3) !important;
+    }
+    .markdown-body pre.code-block-last-copied .copy-code-btn { opacity: 1 !important; }
+    .markdown-body pre code { background: none; padding: 0; color: #e2e8f0; }
+    .copy-code-btn {
+      position: absolute; top: 6px; right: 6px; background: #27272a; border: 1px solid #3f3f46; color: #a1a1aa;
+      padding: 3px 8px; font-size: 0.65rem; font-family: inherit; font-weight: 600; border-radius: 4px; cursor: pointer;
+      opacity: 0; transition: opacity 0.15s ease, background 0.1s; user-select: none; z-index: 10;
+    }
+    .markdown-body pre:hover .copy-code-btn { opacity: 1; }
+    .copy-code-btn:hover { background: #3f3f46; color: #ffffff; }
+    .copy-code-btn.copied { background: #064e3b; border-color: #10b981; color: #34d399; }
+
+    /* Wariant 1: Automatyczne zwijanie długich bloków kodu */
+    .markdown-body pre.code-block-collapsible {
+      position: relative;
+      transition: max-height 0.25s ease-out;
+    }
+    .markdown-body pre.code-block-collapsible.code-block-collapsed {
+      max-height: 240px;
+      overflow: hidden;
+      padding-bottom: 38px;
+    }
+    .markdown-body pre.code-block-collapsible.code-block-collapsed::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: linear-gradient(to bottom, rgba(18, 18, 18, 0), rgba(18, 18, 18, 0.96) 75%);
+      pointer-events: none;
+    }
+    .markdown-body pre.code-block-collapsible.code-block-expanded {
+      max-height: none !important;
+      overflow: visible;
+      overflow-x: auto !important;
+      padding-bottom: 38px;
+    }
+    .btn-code-collapse {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c1c1f;
+      border: 1px solid #3f3f46;
+      color: #fbbf24;
+      font-size: 0.68rem;
+      font-family: inherit;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .btn-code-collapse:hover {
+      background: #27272a;
+      color: #ffffff;
+      border-color: var(--sw-gold);
+    }
+    .markdown-body img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid #333; margin: 12px 0; display: block; }
+    .markdown-body table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 0.8rem; }
+    .markdown-body th, .markdown-body td { border: 1px solid #333; padding: 8px 10px; text-align: left; }
+    .markdown-body th {
+      background: #18181b;
+      color: var(--sw-gold);
+      position: sticky;
+      top: var(--unified-header-height, 72px);
+      z-index: 20;
+      box-shadow: inset 0 -1px 0 #333333, 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    .markdown-body code.inline-code-copyable {
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .markdown-body code.inline-code-copyable:hover {
+      background: #27272a;
+      color: var(--sw-gold);
+      border-color: #3f3f46;
+      box-shadow: 0 0 6px rgba(250, 204, 21, 0.25);
+    }
+    .markdown-body code.inline-code-copyable.copied {
+      background: #064e3b !important;
+      color: #34d399 !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.4) !important;
+    }
+    .mermaid { background: #0d0d0e; padding: 16px; border-radius: 6px; border: 1px solid #27272a; margin: 14px 0; display: flex; justify-content: center; overflow-x: auto; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
+    .mermaid svg { max-width: 100%; height: auto; }
+
+    /* Alerts */
+    .markdown-alert { border-left: 4px solid #3b82f6; background: #111827; padding: 10px 14px; margin-bottom: 14px; border-radius: 0 4px 4px 0; }
+    .markdown-alert-title { font-weight: 700; font-size: 0.78rem; margin-bottom: 4px; color: #60a5fa; }
+    .alert-tip { border-color: #10b981; background: #064e3b; } .alert-tip .markdown-alert-title { color: #34d399; }
+    .alert-important { border-color: #f59e0b; background: #78350f; } .alert-important .markdown-alert-title { color: #fbbf24; }
+    .alert-warning { border-color: #ef4444; background: #7f1d1d; } .alert-warning .markdown-alert-title { color: #f87171; }
+  

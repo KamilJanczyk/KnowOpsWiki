@@ -30,6 +30,11 @@ services:
       - ./public:/app/public:rw
       - ./backups:/app/backups:rw
       - ./scripts:/app/scripts:ro
+      - ./backend:/app/backend:ro
+      - ./tests:/app/tests:ro
+      - ./index.html:/app/index.html:ro
+      - ./Dockerfile:/app/Dockerfile:ro
+      - ./docker-compose.yml:/app/docker-compose.yml:ro
       - ./server.mjs:/app/server.mjs:ro
       - ./version_engine.mjs:/app/version_engine.mjs:ro
       - ./build_navigation.mjs:/app/build_navigation.mjs:ro
