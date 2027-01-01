@@ -1,3 +1,11 @@
+
+function ensureCveWatchlistModal() {
+  if (document.getElementById('cveWatchlistModalOverlay')) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = '  <!-- Modal Konfiguracji Obserwowanego Stosu Technologicznego (CVE Watchlist) -->\n  <div id="cveWatchlistModalOverlay" class="custom-modal-overlay" style="display:none;">\n    <div class="custom-modal" style="max-width: 700px; width: 95%;">\n      <div class="modal-header">\n        <h3 style="color:var(--sw-gold);">MÓJ STOS TECHNOLOGICZNY (WATCHLIST CVE)</h3>\n        <button class="modal-close-btn" onclick="closeCveWatchlistModal()">X</button>\n      </div>\n      <div class="modal-body">\n        <p style="font-size:0.8rem; color:#ccc; margin-bottom:14px; line-height:1.4;">\n          Skonfiguruj komponenty infrastruktury oraz producentów oprogramowania używanych w środowisku. Radar CVE pozwoli natychmiast wyodrębnić aktywne luki bezpieczeństwa (CISA KEV) dotyczące wyłącznie Twojej infrastruktury.\n        </p>\n        \n        <div style="margin-bottom:14px;">\n          <label class="modal-label" style="margin-bottom:6px;">KATEGORIE INFRASTRUKTURY:</label>\n          <div id="cveWatchlistCategoriesContainer" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; background:#111; border:1px solid #27272a; padding:10px; border-radius:4px;">\n            <!-- Generowane dynamicznie -->\n          </div>\n        </div>\n\n        <div style="margin-bottom:14px;">\n          <label class="modal-label" for="cveWatchlistVendorsInput">OBSERWOWANI DOSTAWCY I PRODUKTY (rozdzielone przecinkami):</label>\n          <textarea id="cveWatchlistVendorsInput" class="modal-textarea" style="height:80px; font-family:monospace; font-size:0.75rem;" placeholder="np. VMware, Docker, Linux, Nginx, Apache, Microsoft, Fortinet, Palo Alto, Cisco, OpenSSH, PostgreSQL"></textarea>\n          <span style="font-size:0.68rem; color:#71717a;">Wpisz nazwy oprogramowania lub producentów używanych w sieci (dopasowanie częściowe, wielkość liter bez znaczenia).</span>\n        </div>\n\n        <div class="modal-row" style="margin-bottom:6px;">\n          <div>\n            <label class="modal-label" for="cveWatchlistMinScoreSelect">MINIMALNA KRYTYCZNOŚĆ BAZOWA (CVSS):</label>\n            <select id="cveWatchlistMinScoreSelect" class="modal-select">\n              <option value="0">Wszystkie poziomy (od 0.0)</option>\n              <option value="7">Wysokie i Krytyczne (&ge; 7.0)</option>\n              <option value="9">Tylko Krytyczne (&ge; 9.0)</option>\n            </select>\n          </div>\n          <div style="display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:8px;">\n            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.78rem; color:#e4e4e7;">\n              <input type="checkbox" id="cveWatchlistDefaultFilterCheck" style="cursor:pointer; width:15px; height:15px;">\n              <span>Domyślnie aktywuj filtr Mojego Stosu</span>\n            </label>\n          </div>\n        </div>\n      </div>\n      <div class="modal-footer">\n        <button class="btn-secondary" onclick="closeCveWatchlistModal()">Anuluj</button>\n        <button class="btn-action" onclick="saveCveWatchlistModal()">Zapisz Konfigurację</button>\n      </div>\n    </div>\n  </div>\n';
+  while (wrap.firstElementChild) document.body.appendChild(wrap.firstElementChild);
+}
+
 // ================= PODRĘCZNY NOTATNIK ROBOCZY (SCRATCHPAD) ================= //
 
 let scratchpadChecklist = [];
@@ -1663,6 +1671,7 @@ window.refreshCveFeedOnline = async function() {
 };
 
 window.openCveWatchlistModal = function() {
+  ensureCveWatchlistModal();
   const overlay = document.getElementById('cveWatchlistModalOverlay');
   if (!overlay) return;
   const container = document.getElementById('cveWatchlistCategoriesContainer');

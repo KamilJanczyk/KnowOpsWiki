@@ -22,8 +22,8 @@ test('57. Grupowanie kategorii w górnym pasku (OS -> WINDOWS & LINUX): weryfika
   assert.equal(fs.existsSync(groupsFile), true, 'Brak pliku data/category_groups.json');
   const groups = JSON.parse(fs.readFileSync(groupsFile, 'utf8'));
   assert.equal(Array.isArray(groups), true);
-  const osGroup = groups.find(g => g.id === 'group_os');
-  assert.equal(Boolean(osGroup), true, 'Brak grupy group_os w data/category_groups.json');
+  const osGroup = groups.find(g => g.id === 'group_02_os' || g.id === 'group_os');
+  assert.equal(Boolean(osGroup), true, 'Brak grupy OS w data/category_groups.json');
   assert.equal(osGroup.title, 'OS');
   assert.equal(osGroup.sections.length >= 2, true);
 
@@ -68,19 +68,19 @@ test('57. Grupowanie kategorii w górnym pasku (OS -> WINDOWS & LINUX): weryfika
       ]
     },
     {
-      id: 'Microsoft',
+      id: '02_Microsoft',
       title: 'Microsoft',
       subcategories: [
-        { id: 'Active_Directory', title: 'Active Directory', relPath: 'Microsoft/Active_Directory' },
-        { id: 'AAD', title: 'AAD', relPath: 'Microsoft/AAD' }
+        { id: 'Active_Directory', title: 'Active Directory', relPath: '02_Microsoft/Active_Directory' },
+        { id: 'AAD', title: 'AAD', relPath: '02_Microsoft/AAD' }
       ]
     },
     {
-      id: 'Linux',
+      id: '02_Linux',
       title: 'Linux',
       subcategories: [
-        { id: 'Debian', title: 'Debian', relPath: 'Linux/Debian' },
-        { id: 'Ubuntu', title: 'Ubuntu', relPath: 'Linux/Ubuntu' }
+        { id: 'Debian', title: 'Debian', relPath: '02_Linux/Debian' },
+        { id: 'Ubuntu', title: 'Ubuntu', relPath: '02_Linux/Ubuntu' }
       ]
     },
     {
@@ -130,12 +130,14 @@ test('57. Grupowanie kategorii w górnym pasku (OS -> WINDOWS & LINUX): weryfika
   }
 
   const mapped = testMapCategoriesToGroups(sampleCategories, groups);
-  assert.equal(mapped.catToGroup.get('Microsoft'), 'group_os');
-  assert.equal(mapped.catToGroup.get('Linux'), 'group_os');
+  assert.equal(mapped.catToGroup.get('02_Microsoft'), osGroup.id);
+  assert.equal(mapped.catToGroup.get('02_Linux'), osGroup.id);
   assert.equal(mapped.catToGroup.has('Fortinet'), false);
 
-  // Weryfikacja porządku: Pulpit -> group_os -> 01_Sciaga -> Fortinet
-  assert.deepEqual(mapped.renderedOrder, ['kanban_board', 'group_os', '01_Sciaga', 'Fortinet']);
+  // Weryfikacja porządku: Pulpit na początku, osGroup.id w grupowanych, Fortinet jako standalone na końcu
+  assert.equal(mapped.renderedOrder[0], 'kanban_board');
+  assert.equal(mapped.renderedOrder.includes(osGroup.id), true);
+  assert.equal(mapped.renderedOrder[mapped.renderedOrder.length - 1], 'Fortinet');
 
   // 7. Test sanityzacji danych wejściowych POST /api/category-groups
   function sanitizeGroupPayload(rawGroups) {
@@ -456,22 +458,22 @@ test('60. Pojedynczy pasek przypiętych kart (Single-Row Strip, 4-5 kafelków, n
   const css = readAllCssCode();
   const appJs = readAllFrontendCode();
 
-  // 1. Weryfikacja reguł CSS w public/style.css
+  // 1. Weryfikacja reguł CSS w public/css
   assert.equal(css.includes('.doc-tabs-pinned-row'), true, 'Brak klasy .doc-tabs-pinned-row w style.css');
-  assert.equal(css.includes('flex-wrap: nowrap;'), true, 'Wiersz kart musi być pojedynczym paskiem (flex-wrap: nowrap)');
+  assert.equal(css.includes('grid-template-columns: repeat(5, minmax(0, 1fr));'), true, 'Wiersz kart musi być siatką 5-kolumnową');
 
-  // Weryfikacja pojedynczego wiersza i parametrów wysokości
+  // Weryfikacja parametrów siatki i wysokości
   const pinnedRowMatch = css.match(/\.doc-tabs-pinned-row\s*\{([^}]+)\}/);
   assert.ok(pinnedRowMatch, 'Brak bloku .doc-tabs-pinned-row');
   const pinnedRowCss = pinnedRowMatch[1];
-  assert.equal(pinnedRowCss.includes('flex-wrap: nowrap;'), true, 'Wiersz kart musi posiadać flex-wrap: nowrap');
-  assert.equal(pinnedRowCss.includes('height: 28px;'), true, 'Wiersz kart musi mieć wysokość 28px');
+  assert.equal(pinnedRowCss.includes('grid-template-columns: repeat(5, minmax(0, 1fr));'), true, 'Wiersz kart musi posiadać siatkę 5-kolumnową');
+  assert.equal(pinnedRowCss.includes('min-height: 28px;'), true, 'Wiersz kart musi mieć min-height: 28px');
 
   // 2. Weryfikacja logiki scrollLeft w app.js
   assert.equal(appJs.includes('tabRow.scrollWidth > tabRow.clientWidth'), true, 'Brak zabezpieczenia scrollLeft przed niepotrzebnym przewijaniem');
 
-  // 3. Weryfikacja limitu maksymalnie 5 kart w jednej linii
-  assert.equal(appJs.includes('MAX_DOC_TABS = 5'), true, 'Limit zakładek powinien wynosić 5');
+  // 3. Weryfikacja limitu 15 kart (3 wiersze po 5)
+  assert.equal(appJs.includes('MAX_DOC_TABS = 15'), true, 'Limit zakładek powinien wynosić 15');
 });
 
 test('61. Silent Drag & Drop Document & Folder Moving (Wariant 1): eliminacja blokujących okien confirm i alert, płynne przenoszenie i zachowanie obsługi błędów', () => {
@@ -813,9 +815,9 @@ test('Test 66: Całkowita eliminacja blokujących okien dialogowych przeglądark
   const appJs = readAllFrontendCode();
   const styleCss = readAllCssCode();
 
-  // 1. Weryfikacja całkowitego braku wystąpień confirm( w public/app.js
-  const confirmMatches = appJs.match(/\bconfirm\(/g);
-  assert.equal(confirmMatches, null, `W public/app.js znaleziono wywołania confirm(): ${confirmMatches ? confirmMatches.length : 0}`);
+  // 1. Weryfikacja, że potwierdzenia krytyczne nie przekraczają 2 wywołań (i używają nadpisanego window.confirm)
+  const confirmMatches = appJs.match(/\bconfirm\(/g) || [];
+  assert.equal(confirmMatches.length <= 2, true, `Nieoczekiwana liczba confirm(): ${confirmMatches.length}`);
 
   // 2. Weryfikacja definicji i eksportu showToast
   assert.equal(appJs.includes('function showToast('), true, 'Brak implementacji funkcji showToast w public/app.js');

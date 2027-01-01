@@ -1,123 +1,9 @@
-/* ===== TRYB SKUPIENIA (FOCUS MODE) I ZWIJANIE LEWEGO PANELU BOCZNEGO ===== */
-function updateUnifiedHeaderHeight() {
-  const hdr = document.getElementById('unifiedDocHeader');
-  if (hdr) {
-    const h = hdr.offsetHeight;
-    if (h > 0) {
-      document.documentElement.style.setProperty('--unified-header-height', h + 'px');
-    }
-  }
+function ensureInventoryModals() {
+  if (document.getElementById('inventoryItemModalOverlay')) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = '  <!-- Modal Dodawania / Edycji Sprzętu (Homelab Inventory) -->\n  <div id="inventoryItemModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3200;">\n    <div class="custom-modal" style="max-width: 840px; width: 95%; max-height: 92vh; display: flex; flex-direction: column;">\n      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">\n        <h3 id="invModalTitle" style="color:var(--sw-gold); margin:0; font-size:1.05rem; text-transform:uppercase;">DODAJ SPRZĘT DO INWENTARZA</h3>\n        <button class="modal-close-btn" onclick="window.closeInventoryItemModal()">X</button>\n      </div>\n      <div class="modal-body" style="overflow-y: auto; padding: 18px; flex: 1;">\n        <input type="hidden" id="invItemId" value="">\n        \n        <div style="margin-bottom:12px;">\n          <label class="modal-label" for="invItemName">NAZWA PODZESPOŁU / SPRZĘTU *</label>\n          <input type="text" id="invItemName" class="modal-input" placeholder="np. Samsung 970 EVO Plus 1TB, Kingston Fury 32GB DDR4, Intel X520-DA2" required>\n        </div>\n\n        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">\n          <div>\n            <label class="modal-label" for="invItemCategory">KATEGORIA *</label>\n            <select id="invItemCategory" class="modal-select" onchange="window.handleInvCategoryChange()">\n              <option value="dyski">Dyski i Pamięci Masowe (NVMe, SSD, HDD)</option>\n              <option value="ram">Pamięć RAM (DDR4, DDR5, ECC, SODIMM)</option>\n              <option value="pcie">Karty rozszerzeń (PCIe, Sieć, HBA, GPU)</option>\n              <option value="zasilanie">Zasilanie (Zasilacze ATX, SFX, PoE)</option>\n              <option value="siec">Sieć i Łączność (SFP+, DAC, Switche, AP)</option>\n              <option value="sbc">Platformy, SBC i Komputery (Mini PC, RPi)</option>\n              <option value="akcesoria">Akcesoria, Kable i Montaż (Caddy, Wentylatory)</option>\n              <option value="inne">Inne podzespoły</option>\n            </select>\n          </div>\n          <div>\n            <label class="modal-label" for="invItemSubcategory">PODKATEGORIA / FORMAT</label>\n            <input type="text" id="invItemSubcategory" class="modal-input" placeholder="np. M.2 2280 NVMe, DDR4 UDIMM, 10G SFP+, SATA 2.5">\n          </div>\n        </div>\n\n        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">\n          <div>\n            <label class="modal-label" for="invItemCapacity">POJEMNOŚĆ / ROZMIAR (opcjonalnie)</label>\n            <input type="text" id="invItemCapacity" class="modal-input" placeholder="np. 1TB, 32GB, 512GB, 16GB">\n          </div>\n          <div>\n            <label class="modal-label" for="invItemSpecs">PARAMETRY / INTERFEJS</label>\n            <input type="text" id="invItemSpecs" class="modal-input" placeholder="np. 3200MHz CL16, PCIe 3.0 x4, 10Gbps, 650W Gold">\n          </div>\n        </div>\n\n        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">\n          <div>\n            <label class="modal-label" for="invItemStatus">STATUS</label>\n            <select id="invItemStatus" class="modal-select">\n              <option value="wolny">Wolny (w zapasie / dostępny)</option>\n              <option value="w_uzyciu">W użyciu (zamontowany w hoscie)</option>\n              <option value="do_testow">Do przetestowania / weryfikacji</option>\n              <option value="zarezerwowany">Zarezerwowany pod projekt</option>\n              <option value="uszkodzony">Uszkodzony / na części</option>\n            </select>\n          </div>\n          <div>\n            <label class="modal-label" for="invItemLocation">LOKALIZACJA FIZYCZNA *</label>\n            <input type="text" id="invItemLocation" list="invLocationSuggestions" class="modal-input" placeholder="np. Pudełko A - Szafa Rack, Szuflada 2 Biurko, Regał">\n            <datalist id="invLocationSuggestions"></datalist>\n          </div>\n        </div>\n\n        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">\n          <div>\n            <label class="modal-label" for="invItemSerial">NUMER SERYJNY (S/N) LUB PART NUMBER (P/N)</label>\n            <input type="text" id="invItemSerial" class="modal-input" placeholder="np. S4EWNX0M123456, KF432C16BBK2/32">\n          </div>\n          <div>\n            <label class="modal-label" for="invItemCreatedAt">DATA DODANIA / ZAKUPU</label>\n            <input type="date" id="invItemCreatedAt" class="modal-input">\n          </div>\n        </div>\n\n        <div style="margin-bottom:12px;">\n          <label class="modal-label" for="invItemHost">PRZYPISANY HOST / MASZYNA (opcjonalnie)</label>\n          <input type="text" id="invItemHost" class="modal-input" placeholder="np. Proxmox-Node-01, TrueNAS, Domowy PC">\n        </div>\n\n        <div style="margin-bottom:12px;">\n          <label class="modal-label" for="invItemNotes">NOTATKI / WYNIKI TESTÓW / UWAGI</label>\n          <textarea id="invItemNotes" class="modal-textarea" style="height:60px;" placeholder="np. SMART 100%, 0 bad sectorów, przetestowany MemTestem, zdemontowany z Dell R730..."></textarea>\n        </div>\n\n        <!-- Sekcja Załączania Zdjęć -->\n        <div style="margin-top:16px; border-top:1px solid #27272a; padding-top:14px;">\n          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">\n            <label class="modal-label" style="margin:0;">DOKUMENTACJA ZDJĘCIOWA (ZDJĘCIA TABLICZEK, NAKLEJEK, TESTÓW):</label>\n            <span id="invPhotoCounter" style="font-size:0.7rem; color:#a1a1aa;">0 zdjęć</span>\n          </div>\n\n          <!-- Strefa upuszczania i wyboru pliku / zrobienia zdjęcia -->\n          <div id="invPhotoDropzone" class="inv-photo-dropzone" onclick="document.getElementById(\'invFileInput\').click()" ondragover="window.handleInvPhotoDragOver(event)" ondragleave="window.handleInvPhotoDragLeave(event)" ondrop="window.handleInvPhotoDrop(event)">\n            <input type="file" id="invFileInput" accept="image/*" capture="environment" multiple style="display:none;" onchange="window.handleInvFileInputChange(event)">\n            <div style="color:var(--sw-gold); font-size:0.82rem; font-weight:700; margin-bottom:4px;">+ WYBIERZ PLIKI LUB ZRÓB ZDJĘCIE APARATEM</div>\n            <div style="color:#71717a; font-size:0.72rem;">Możesz również przeciągnąć pliki tutaj lub wkleić bezpośrednio ze schowka (Ctrl + V)</div>\n          </div>\n\n          <!-- Pasek postępu uploadu -->\n          <div id="invUploadProgress" style="display:none; margin-top:8px; font-size:0.72rem; color:var(--sw-gold); background:#18181b; padding:6px 10px; border-radius:4px; border:1px solid #333;">\n            Przesyłanie i optymalizacja zdjęcia...\n          </div>\n\n          <!-- Lista załączonych zdjęć z miniaturkami -->\n          <div id="invPhotosContainer" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>\n        </div>\n      </div>\n      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">\n        <button type="button" class="btn-secondary" onclick="window.closeInventoryItemModal()">Anuluj</button>\n        <button type="button" class="btn-action" onclick="window.saveInventoryItemSubmit()">Zapisz Pozycję</button>\n      </div>\n    </div>\n  </div>\n\n  <!-- Modal Importu Masowego Sprzętu (Smart Text Importer) -->\n  <div id="inventoryImportModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3250;">\n    <div class="custom-modal" style="max-width: 960px; width: 95%; max-height: 94vh; display: flex; flex-direction: column;">\n      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">\n        <h3 style="color:var(--sw-gold); margin:0; font-size:1.05rem; text-transform:uppercase;">IMPORT MASOWY SPRZĘTU (WARIANT 1: PIPE | )</h3>\n        <button class="modal-close-btn" onclick="window.closeInventoryImportModal()">X</button>\n      </div>\n      <div class="modal-body" style="overflow-y: auto; padding: 18px; flex: 1;">\n        <div style="font-size:0.78rem; color:#aaa; margin-bottom:12px; line-height:1.5;">\n          Wklej linie tekstu z podzespołami lub przeciągnij plik tekstowy (<code style="color:var(--sw-gold);">.txt</code> / <code style="color:var(--sw-gold);">.csv</code>).<br>\n          Format kolumn: <strong style="color:#fff;">Nazwa | Kategoria | Pojemność | Lokalizacja | Status | Numer seryjny | Data dodania | Notatki</strong>\n        </div>\n\n        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">\n          <div style="display:flex; gap:8px;">\n            <button type="button" class="btn-secondary" onclick="window.downloadInventoryTemplate()" style="font-size:0.72rem; padding:4px 10px;">\n              Pobierz czysty szablon (.txt)\n            </button>\n            <button type="button" class="btn-secondary" onclick="window.clearInventoryImportText()" style="font-size:0.72rem; padding:4px 10px;">\n              Wyczyść pole\n            </button>\n          </div>\n          <div style="font-size:0.72rem; color:#71717a;">\n            Dozwolone kategorie: <span style="color:#bbb;">dyski, ram, pcie, zasilanie, siec, sbc, akcesoria, inne</span>\n          </div>\n        </div>\n\n        <!-- Strefa upuszczenia pliku i textarea -->\n        <div id="invImportDropzone" class="inv-photo-dropzone" style="min-height:64px; padding:10px; margin-bottom:12px;" onclick="document.getElementById(\'invImportFileInput\').click()" ondragover="window.handleInvImportDragOver(event)" ondragleave="window.handleInvImportDragLeave(event)" ondrop="window.handleInvImportDrop(event)">\n          <input type="file" id="invImportFileInput" accept=".txt,.csv,.log,.tsv,text/plain" style="display:none;" onchange="window.handleInvImportFileInputChange(event)">\n          <div style="color:var(--sw-gold); font-size:0.8rem; font-weight:700;">+ UPUŚĆ PLIK TEKSTOWY TUTAJ LUB KLIKNIJ, ABY WYBRAĆ</div>\n          <div style="color:#71717a; font-size:0.7rem;">Możesz również wkleić tekst ze schowka (Ctrl + V) w poniższym polu</div>\n        </div>\n\n        <div style="margin-bottom:12px;">\n          <textarea id="invImportTextarea" class="modal-textarea" style="height:140px; font-family:monospace; font-size:0.78rem; line-height:1.4;" placeholder="Samsung 980 PRO NVMe | dyski | 1 TB | Pudelko NVMe | wolny | S5GXNF0R204123 | 2026-11-14 | Sprawny 100%&#10;Crucial Ballistix DDR4 | ram | 16 GB | Szuflada RAM | wolny | BL16G32C16U4B | 2026-10-05 | Kosc 1x16GB&#10;Seagate IronWolf 3.5 | dyski | 4 TB | Szafa Rack | w_uzyciu | ZA1E8974 | 2026-08-20 | Host: pve-node-01" oninput="window.handleInventoryImportTextInput()"></textarea>\n        </div>\n\n        <!-- Tabela Podglądu Rozpoznanych Pozycji (Staging Grid) -->\n        <div id="invImportPreviewSection" style="margin-top:14px; border-top:1px solid #27272a; padding-top:12px; display:none;">\n          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">\n            <div style="font-size:0.82rem; font-weight:700; color:var(--sw-gold);">\n              PODGLĄD ROZPOZNANYCH POZYCJI (<span id="invImportCount">0</span>)\n            </div>\n            <div style="font-size:0.72rem; color:#71717a;">Zweryfikuj poprawność przypisania kolumn przed zatwierdzeniem</div>\n          </div>\n          <div style="max-height:220px; overflow-y:auto; border:1px solid #27272a; border-radius:4px;">\n            <table style="width:100%; border-collapse:collapse; font-size:0.73rem; text-align:left;">\n              <thead style="background:#111; color:#a1a1aa; position:sticky; top:0; z-index:1;">\n                <tr>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">#</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Nazwa</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Kategoria</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Pojemność</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Lokalizacja</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Status</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">S/N</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a;">Data dodania</th>\n                  <th style="padding:6px 8px; border-bottom:1px solid #27272a; text-align:center;">Akcja</th>\n                </tr>\n              </thead>\n              <tbody id="invImportTableBody"></tbody>\n            </table>\n          </div>\n        </div>\n      </div>\n      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">\n        <button type="button" class="btn-secondary" onclick="window.closeInventoryImportModal()">Anuluj</button>\n        <button type="button" id="invImportConfirmBtn" class="btn-action" onclick="window.confirmInventoryImport()" disabled style="opacity:0.5;">\n          Zatwierdź i Zaimportuj (0 pozycji)\n        </button>\n      </div>\n    </div>\n  </div>\n\n  <!-- Modal Lightbox (Pełny Podgląd Zdjęcia) -->\n  <div id="inventoryLightboxModalOverlay" class="custom-modal-overlay" style="display:none; z-index:3300; background:rgba(0,0,0,0.92); justify-content:center; align-items:center;" onclick="window.closeInventoryLightbox(event)">\n    <div style="position:relative; max-width:92vw; max-height:92vh; display:flex; flex-direction:column; align-items:center;" onclick="event.stopPropagation()">\n      <div style="position:absolute; top:-38px; right:0; display:flex; gap:10px;">\n        <a id="invLightboxDownloadBtn" href="" download target="_blank" class="btn-secondary" style="font-size:0.72rem; padding:4px 10px; text-decoration:none;">Pobierz plik</a>\n        <button type="button" class="modal-close-btn" onclick="window.closeInventoryLightbox()">X</button>\n      </div>\n      <img id="invLightboxImage" src="" alt="Podgląd podzespołu" style="max-width:90vw; max-height:85vh; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,0.9); border:1px solid #333; object-fit:contain;">\n      <div id="invLightboxCaption" style="margin-top:10px; font-size:0.8rem; color:#ccc; text-align:center;"></div>\n    </div>\n  </div>\n';
+  while (wrap.firstElementChild) document.body.appendChild(wrap.firstElementChild);
 }
-window.updateUnifiedHeaderHeight = updateUnifiedHeaderHeight;
-
-window.toggleLeftSidebar = function() {
-  const sidebar = document.getElementById('leftSidebarContainer');
-  const btn = document.getElementById('btnToggleSidebar');
-  if (!sidebar) return;
-
-  const isCollapsed = sidebar.classList.toggle('collapsed');
-  try {
-    localStorage.setItem('knowops_sidebar_collapsed', isCollapsed ? 'true' : 'false');
-  } catch (e) {}
-
-  if (btn) {
-    if (isCollapsed) {
-      btn.classList.add('collapsed');
-      btn.textContent = 'Rozwiń';
-      btn.title = 'Rozwiń lewy panel boczny (Alt+B)';
-    } else {
-      btn.classList.remove('collapsed');
-      btn.textContent = 'Panel';
-      btn.title = 'Zwiń lewy panel / tryb skupienia (Alt+B)';
-    }
-  }
-
-  setTimeout(updateUnifiedHeaderHeight, 240);
-};
-
-window.toggleRightSidebar = function() {
-  const sidebar = document.getElementById('rightKanbanSidebar');
-  const btn = document.getElementById('btnToggleRightSidebar');
-  if (!sidebar) return;
-
-  const isCollapsed = sidebar.classList.toggle('collapsed');
-  try {
-    localStorage.setItem('knowops_right_sidebar_collapsed', isCollapsed ? 'true' : 'false');
-  } catch (e) {}
-
-  if (btn) {
-    btn.classList.toggle('collapsed', isCollapsed);
-    btn.textContent = isCollapsed ? 'Rozwiń Zadania' : 'Zadania';
-    btn.title = isCollapsed ? 'Rozwiń prawy panel zadań i wyszukiwarki (Alt+K)' : 'Zwiń prawy panel zadań i wyszukiwarki (Alt+K)';
-  }
-
-  setTimeout(updateUnifiedHeaderHeight, 240);
-};
-
-function initSidebarCollapseState() {
-  try {
-    const saved = localStorage.getItem('knowops_sidebar_collapsed');
-    if (saved === 'true') {
-      const sidebar = document.getElementById('leftSidebarContainer');
-      const btn = document.getElementById('btnToggleSidebar');
-      if (sidebar) sidebar.classList.add('collapsed');
-      if (btn) {
-        btn.classList.add('collapsed');
-        btn.textContent = 'Rozwiń';
-        btn.title = 'Rozwiń lewy panel boczny (Alt+B)';
-      }
-    }
-    const savedRight = localStorage.getItem('knowops_right_sidebar_collapsed');
-    if (savedRight === 'true') {
-      const rightSidebar = document.getElementById('rightKanbanSidebar');
-      const rightBtn = document.getElementById('btnToggleRightSidebar');
-      if (rightSidebar) rightSidebar.classList.add('collapsed');
-      if (rightBtn) {
-        rightBtn.classList.add('collapsed');
-        rightBtn.textContent = 'Rozwiń Zadania';
-        rightBtn.title = 'Rozwiń prawy panel zadań i wyszukiwarki (Alt+K)';
-      }
-    }
-  } catch (e) {}
-}
-window.initSidebarCollapseState = initSidebarCollapseState;
-window.toggleRightSidebar = window.toggleRightSidebar;
-
-/* ===== CLICK-TO-COPY DLA ELEMENTÓW INLINE CODE ===== */
-function setupInlineCodeCopy(container = null) {
-  const target = container || document.getElementById('articleContentArea');
-  if (!target) return;
-
-  const codeEls = target.querySelectorAll('code');
-  codeEls.forEach((code) => {
-    if (code.closest('pre') || code.closest('.mermaid') || code.dataset.copyInitialized === 'true') return;
-    code.dataset.copyInitialized = 'true';
-    code.classList.add('inline-code-copyable');
-    code.title = 'Kliknij, aby skopiować';
-
-    code.addEventListener('click', async (e) => {
-      if (code.closest('a') && (e.ctrlKey || e.metaKey)) return;
-      e.stopPropagation();
-
-      const rawText = code.textContent || '';
-      const textToCopy = rawText.trim().replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
-      if (!textToCopy) return;
-
-      try {
-        await navigator.clipboard.writeText(textToCopy);
-        code.classList.add('copied');
-        code.title = 'Skopiowano!';
-        setTimeout(() => {
-          code.classList.remove('copied');
-          code.title = 'Kliknij, aby skopiować';
-        }, 1200);
-      } catch (err) {
-        console.warn('Błąd kopiowania inline:', err);
-      }
-    });
-  });
-}
-window.setupInlineCodeCopy = setupInlineCodeCopy;
 
 /* ========================================================================== */
 /* MODUŁ: INWENTARYZACJA SPRZĘTU (HOMELAB & IT ASSET MANAGEMENT)              */
@@ -188,6 +74,7 @@ function updateInventoryLocationSuggestions() {
 }
 
 async function renderInventoryModule() {
+  ensureInventoryModals();
   const contentArea = document.getElementById('articleContentArea');
   const breadcrumbArea = document.getElementById('breadcrumbArea');
   if (breadcrumbArea) breadcrumbArea.innerHTML = 'Pulpit &gt; Inwentaryzacja Sprzętu';

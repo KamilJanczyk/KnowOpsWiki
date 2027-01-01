@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { extractMarkdownTags } from '../build_navigation.mjs';
-import { exportWikiZip, createWikiBackup, checkBackupsDirWritable, getBackupSchedulerStatus, initBackupScheduler, stopBackupScheduler } from '../backup_wiki.mjs';
+import { exportWikiZip, createWikiBackup, checkBackupsDirWritable, getBackupSchedulerStatus, initBackupScheduler, stopBackupScheduler, parseScheduleTime, computeNextRunTime } from '../backup_wiki.mjs';
 import { extractFirstH1, slugifyTitle, computeTargetFilename } from '../scripts/sync_markdown_filenames.mjs';
 import { categorizeVulnerability, getCveWatchlist, saveCveWatchlist, setCveAuditStatus, isItemMatchingWatchlist, detectPatchStatus, fetchCveFeed, CVE_CATEGORIES, translateSecOpsRules, translateCveRecord, CVE_SECOPS_GLOSSARY, translateLiveText, batchTranslateLive, getTranslationsCache } from '../cve_engine.mjs';
 import { readAllBackendCode, readAllCveCode, readAllFrontendCode, readAllCssCode } from './helpers/source_reader.mjs';
@@ -160,7 +160,7 @@ test('Department Toolbar Layout: Sprawdzenie dedykowanego paska akcji pod nazwą
 
   // 2. Sprawdzenie stylów w style.css
   assert.equal(cssContent.includes('.dept-actions-toolbar'), true);
-  assert.equal(cssContent.includes('grid-template-columns: 1fr 1fr 1fr;'), true);
+  assert.equal(cssContent.includes('grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr) auto;'), true);
   assert.equal(cssContent.includes('.btn-dept-action'), true);
   assert.equal(cssContent.includes('.btn-dept-rename'), true);
   assert.equal(cssContent.includes('.btn-dept-move'), true);
@@ -385,7 +385,7 @@ test('34. Radar Podatności CVE (CISA KEV): kategoryzacja regułowa, silnik pobi
 
   // 6. Weryfikacja interfejsu SPA i definicji w index.html / public/app.js
   const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
-  assert.equal(indexHtml.includes('id="cveWatchlistModalOverlay"'), true);
+  assert.equal(readAllFrontendCode().includes('id="cveWatchlistModalOverlay"'), true);
   assert.equal(indexHtml.includes('id="cveWatchlistCategoriesContainer"'), true);
   assert.equal(indexHtml.includes('id="cveWatchlistVendorsInput"'), true);
 
@@ -491,7 +491,7 @@ test('35. Client-Side Translation Engine (Koncepcja A): reguły leksykonu SecOps
   assert.equal(appJs.includes('ORYGINAŁ EN'), true);
 
   const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
-  assert.equal(/app\.js\?v=2\.[0-9]+\.0/.test(indexHtml), true);
+  assert.equal(/01_core_toast_auth\.js\?v=0\.46/.test(indexHtml), true);
 });
 
 test('36. Instrukcja Obsługi & Live Translation Engine (Wariant 1): brak błędów runtime w instrukcji, endpoint API i bufor dyskowy', async () => {
@@ -650,7 +650,7 @@ test('40. Sidebar Cleanup & Centrum Administracyjne: weryfikacja optymalizacji l
   assert.equal(indexHtml.includes('btn-header-rescan'), true, 'Przycisk Przeskanuj powinien znajdowac sie w gornym naglowku');
   assert.equal(indexHtml.includes('triggerRescan()'), true);
   assert.equal(indexHtml.includes('id="btnHeaderRescan"'), true);
-  assert.equal(indexHtml.includes('right-sidebar-search-box'), true, 'Wyszukiwarka powinna znajdowac sie w prawym pasku');
+  assert.equal(indexHtml.includes('header-search-box'), true, 'Wyszukiwarka powinna znajdowac sie w gornym naglowku');
   assert.equal(indexHtml.includes('id="globalSearchInput"'), true);
 
   // W lewym pasku nie powinno byc zbednych kontenerow przed tytulem dzialu

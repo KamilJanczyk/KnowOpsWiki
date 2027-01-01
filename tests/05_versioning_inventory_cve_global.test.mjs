@@ -91,7 +91,7 @@ test('Test 68: Inwentaryzacja sprzętu domowego (Asset Management), upload zdję
   const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
 
   // 1. Weryfikacja obecności kontrolek i modalów w index.html
-  assert.equal(indexHtml.includes('id="inventoryItemModalOverlay"'), true, 'Brak modal overlay dla inwentaryzacji w index.html');
+  assert.equal(appJs.includes('id="inventoryItemModalOverlay"'), true, 'Brak modal overlay dla inwentaryzacji w index.html');
   assert.equal(indexHtml.includes('id="inventoryLightboxModalOverlay"'), true, 'Brak modal lightbox dla inwentaryzacji w index.html');
   assert.equal(indexHtml.includes('id="invFileInput"'), true, 'Brak inputu pliku/aparatu w index.html');
 
@@ -185,7 +185,7 @@ test('Test 69: Smart Text Importer (Wariant 1: Pipe |), obsługa daty dodania (c
   const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
 
   // 1. Weryfikacja kontrolek importu i pola daty w index.html
-  assert.equal(indexHtml.includes('id="inventoryImportModalOverlay"'), true, 'Brak inventoryImportModalOverlay w index.html');
+  assert.equal(appJs.includes('id="inventoryImportModalOverlay"'), true, 'Brak inventoryImportModalOverlay w index.html');
   assert.equal(indexHtml.includes('id="invImportTextarea"'), true, 'Brak invImportTextarea w index.html');
   assert.equal(indexHtml.includes('id="invImportDropzone"'), true, 'Brak invImportDropzone w index.html');
   assert.equal(indexHtml.includes('id="invImportTableBody"'), true, 'Brak invImportTableBody w index.html');

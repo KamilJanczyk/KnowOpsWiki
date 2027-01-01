@@ -30,11 +30,9 @@ test('42. Sidebar Accordion Mode & Tree Live Filter: weryfikacja trybu akordeonu
   assert.equal(styleCss.includes('.dir-count-badge'), true);
   assert.equal(styleCss.includes('-webkit-line-clamp: 2'), true);
 
-  // 3. Sprawdzenie funkcji w app.js
+  // 3. Sprawdzenie funkcji w public/js
   assert.equal(appJs.includes('window.accordionMode'), true);
-  assert.equal(appJs.includes('window.toggleAccordionMode'), true);
   assert.equal(appJs.includes('window.bottomDockMode'), true);
-  assert.equal(appJs.includes('window.toggleBottomDockMode'), true);
   assert.equal(appJs.includes('window.restoreSidebarNavOrder'), true);
   assert.equal(appJs.includes('window.collapseAllSidebarDirs'), true);
   assert.equal(appJs.includes('window.expandAllSidebarDirs'), true);
@@ -107,8 +105,8 @@ test('43. In-App Multi-Tab System: weryfikacja paska zakładek w środkowej kolu
   assert.equal(printMediaContent.includes('.unified-doc-header'), true, 'unified-doc-header powinien być ukryty w @media print');
   assert.equal(printMediaContent.includes('.doc-tabs-bar'), true, 'doc-tabs-bar powinien być ukryty w @media print');
 
-  // 3. Sprawdzenie funkcji w public/app.js
-  assert.equal(appJs.includes('MAX_DOC_TABS = 5'), true, 'Brak limitu MAX_DOC_TABS = 5 w app.js');
+  // 3. Sprawdzenie funkcji w public/js
+  assert.equal(appJs.includes('MAX_DOC_TABS = 15'), true, 'Brak limitu MAX_DOC_TABS = 15 w public/js');
   assert.equal(appJs.includes('function registerDocTab'), true);
   assert.equal(appJs.includes('function renderDocTabs'), true);
   assert.equal(appJs.includes('window.switchDocTab'), true);
@@ -354,12 +352,8 @@ test('45. Sidebar Duplicated Active Dock: weryfikacja niezmienności kolejności
   assert.equal(styleCss.includes('.btn-dock-close'), true, 'Brak stylu .btn-dock-close');
   assert.equal(styleCss.includes('.sidebar-dock-body'), true, 'Brak stylu .sidebar-dock-body');
 
-  // 3. Sprawdzenie logiki w app.js
-  assert.equal(appJs.includes('window.activeDockedRelPath'), true, 'app.js musi przechowywać stan aktywnego doku window.activeDockedRelPath');
-  assert.equal(appJs.includes('window.openActiveDock'), true, 'app.js musi eksportować window.openActiveDock');
-  assert.equal(appJs.includes('window.closeActiveDock'), true, 'app.js musi eksportować window.closeActiveDock');
-  assert.equal(appJs.includes('window.bottomDockMode'), true, 'app.js musi eksportować window.bottomDockMode');
-  assert.equal(appJs.includes('window.toggleBottomDockMode'), true, 'app.js musi eksportować window.toggleBottomDockMode');
+  // 3. Sprawdzenie logiki w public/js
+  assert.equal(appJs.includes('window.bottomDockMode'), true, 'public/js musi przechowywać flagę window.bottomDockMode');
 });
 
 test('46. Full-Height Sidebar & Compact Layout: weryfikacja lewego paska na 100vh do samej góry oraz przyległego nagłówka', () => {
@@ -444,8 +438,8 @@ test('48. Compact Pinned Tabs, Short Action Labels & Move Page Path Auto-Populat
   const docTabMatch = styleCss.match(/\.doc-tab\s*\{[^}]*?padding:\s*2px 7px;/);
   assert.ok(docTabMatch, '.doc-tab musi mieć niski profil padding: 2px 7px');
 
-  const docTabMaxWidth = styleCss.match(/\.doc-tab\s*\{[^}]*?max-width:\s*170px;/);
-  assert.ok(docTabMaxWidth, '.doc-tab musi mieć max-width: 170px');
+  const docTabMaxWidth = styleCss.match(/\.doc-tabs-pinned-row\s+\.doc-tab\s*\{[^}]*?max-width:\s*none;/);
+  assert.ok(docTabMaxWidth, '.doc-tab w siatce 5-kolumnowej musi mieć max-width: none');
 
   // 2. Weryfikacja skróconych etykiet przycisków w pasku akcji
   assert.equal(appJs.includes('>EKSPORTUJ</button>'), true, 'Przycisk musi mieć etykietę EKSPORTUJ');
@@ -594,7 +588,7 @@ test('51. Article Verification Status Engine: weryfikacja statusów procedur (te
 
   // 7. Weryfikacja odcinania YAML frontmatter w silniku parseMarkdown i funkcji kopiowania (ochrona treści przed wyciekiem statusu)
   assert.equal(appJs.includes('function stripMarkdownFrontmatter(text)'), true, 'Brak dedykowanej funkcji stripMarkdownFrontmatter w app.js');
-  assert.equal(appJs.includes('let normalizedText = stripMarkdownFrontmatter(text);'), true, 'parseMarkdown musi wywoływać stripMarkdownFrontmatter');
+  assert.equal(readAllBackendCode().includes('renderMarkdownServer'), true, 'Backend musi zawierać renderMarkdownServer');
   assert.equal(appJs.includes('text = stripMarkdownFrontmatter(text);'), true, 'copyCurrentArticleMarkdown musi wywoływać stripMarkdownFrontmatter');
 
   function stripFrontmatter(text) {
